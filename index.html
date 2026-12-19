@@ -139,9 +139,9 @@ header h1{max-width:13ch}
 @keyframes draw{from{stroke-dashoffset:22}to{stroke-dashoffset:0}}
 
 /* ===== Nav ===== */
-.nav{position:sticky;top:0;z-index:var(--z-nav);background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border-bottom:1px solid var(--border);view-transition-name:guide-nav}
-.navin{display:flex;align-items:center;gap:.75rem}
-.secs{position:relative;flex:1}
+.nav{position:sticky;top:0;z-index:var(--z-nav);background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border-bottom:1px solid var(--border)}
+.navin{display:flex;align-items:center;gap:.25rem}
+.secs{position:relative;flex:0 1 auto;min-width:0}
 .tabs{display:flex;gap:.25rem;padding:.6rem 0;overflow:hidden}
 .tabs a{flex:none;white-space:nowrap;padding:.55rem .9rem;border-radius:var(--r-pill);text-decoration:none;color:var(--text-muted);font:600 var(--fs-sm)/1.2 var(--font-text);transition:background var(--dur-1),color var(--dur-1)}
 .tabs a.on{color:var(--bg);background:var(--text)}
@@ -154,7 +154,9 @@ header h1{max-width:13ch}
 .nav.compact .tabs a{padding:.85rem .9rem;border-radius:var(--r-sm);color:var(--text)}
 .nav.compact .tabs a.on{background:var(--accent-bg);color:var(--accent-text)}
 @keyframes menu{from{opacity:0;transform:translateY(-4px) scale(.98)}}
-.navprog{flex:none;padding:.5rem .75rem;border-radius:var(--r-pill);background:var(--surface-2);border:1px solid var(--border);color:var(--text-muted);font:600 var(--fs-xs)/1 var(--font-text);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* licznik stoi zaraz za zakładkami, z takim samym odstępem jak między nimi */
+.navprog{flex:none;padding:.55rem .9rem;color:var(--text-muted);font:600 var(--fs-sm)/1.2 var(--font-text);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(pointer:coarse){.navprog{padding:.7rem 1rem}}
 .navprog b{color:var(--text);font-weight:700}
 @media(max-width:40rem){.np-l{display:none}}
 .npline{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--action);transform-origin:left center;transform:scaleX(var(--p,0));transition:transform var(--dur-3) var(--ease-out)}
@@ -170,7 +172,7 @@ section+section{border-top:1px solid var(--border)}
 .rail{display:none}
 @media(min-width:64rem){
  .kgrid{display:grid;grid-template-columns:17.5rem minmax(0,1fr);gap:3rem;align-items:start}
- .rail{display:block;position:sticky;top:5.5rem;max-height:calc(100vh - 7rem);overflow:auto;overscroll-behavior:contain;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-1);scrollbar-width:thin;view-transition-name:guide-rail}
+ .rail{display:block;position:sticky;top:5.5rem;max-height:calc(100vh - 7rem);overflow:auto;overscroll-behavior:contain;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-1);scrollbar-width:thin}
  .rail .rhead{gap:.75rem;margin-bottom:.6rem;padding:0 .25rem .85rem}
  .rail .ring{width:2.75rem;height:2.75rem}
  .rail .rhead b{font-size:1.0625rem}
@@ -217,14 +219,8 @@ section+section{border-top:1px solid var(--border)}
  .step[open]::details-content{block-size:auto}
 }}
 .nomo .step::details-content{transition:none!important}
-.nomo .step[open] .sb{animation:none}
-/* przejście po „Zrobione”: stara treść znika do góry, nowa wjeżdża od dołu */
-@media (prefers-reduced-motion:no-preference){
- ::view-transition-old(root){animation:vt-out .12s var(--ease-in) both}
- ::view-transition-new(root){animation:vt-in .34s var(--ease-out) .08s both}
-}
-@keyframes vt-out{to{opacity:0;transform:translateY(-10px)}}
-@keyframes vt-in{from{opacity:0;transform:translateY(14px)}}
+/* krok otwarty przez „Zrobione” ma własne wejście (JS), bez drugiej animacji z CSS */
+.step.quiet[open] .sb{animation:none}
 
 /* callouts: ikona wyśrodkowana w kółku */
 .call{display:grid;grid-template-columns:2rem 1fr;gap:.75rem;align-items:start;padding:.85rem 1rem;border-radius:var(--r-md);margin:.9rem 0;font-size:.9375rem;line-height:1.55}
@@ -506,17 +502,24 @@ function toggleDone(id,kbd){
  const n=vs.filter(s=>st.d[s.id]).length;
  $('#live').textContent=done?`Krok ${i+1} zrobiony. Ukończono ${n} z ${vs.length}.`+(nx?` Otwarto krok ${vs.indexOf(nx)+1}.`:''):`Cofnięto oznaczenie kroku ${i+1}.`;
  if(!done){refresh();return}
- const apply=()=>{
-  root.classList.add('nomo');
-  refresh();
-  el.open=false;
-  if(ne)ne.open=true;
-  scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-navOff()));
-  const dot=el.querySelector('summary .dot');dot.classList.remove('pop');void dot.offsetWidth;dot.classList.add('pop');
- };
- const end=()=>{requestAnimationFrame(()=>root.classList.remove('nomo'));(ne||el).querySelector('summary').focus({preventScroll:true})};
- if(!kbd&&!RM()&&document.startViewTransition){const t=document.startViewTransition(apply);t.finished.then(end,end)}
- else{apply();end()}
+ /* bez View Transitions: zmiana układu w jednej klatce, potem jeden ruch na compositorze (FLIP).
+    Następny krok startuje tam, gdzie był przed kliknięciem, i płynnie dojeżdża na miejsce. */
+ const b2=ne?ne.getBoundingClientRect().top:0;
+ root.classList.add('nomo');
+ refresh();
+ el.open=false;
+ if(ne){ne.classList.add('quiet');ne.open=true}
+ scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-navOff()),behavior:'instant'});
+ const dot=el.querySelector('summary .dot');dot.classList.remove('pop');void dot.offsetWidth;dot.classList.add('pop');
+ (ne||el).querySelector('summary').focus({preventScroll:true});
+ requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('nomo')));
+ if(kbd||RM()||!ne||!el.animate)return;
+ const dy=Math.min(Math.max(b2-ne.getBoundingClientRect().top,0),innerHeight*.6);
+ const ease='cubic-bezier(.22,1,.36,1)';
+ if(dy>8)[$('.kmain'),...$$('#kroki ~ section, footer')].forEach(m=>m&&m.animate([{transform:'translate3d(0,'+dy+'px,0)'},{transform:'none'}],{duration:480,easing:ease}));
+ el.animate([{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'});
+ const sb=ne.querySelector('.sb');
+ if(sb)sb.animate([{opacity:0,transform:'translate3d(0,-8px,0)'},{opacity:1,transform:'none'}],{duration:380,delay:140,easing:ease,fill:'backwards'});
 }
 const put=(id,html)=>{const el=document.getElementById(id);if(el)el.innerHTML=html};
 put('errs',D.errs.map(e=>`<tr><td><b>${e[0]}</b></td><td>${e[1]}</td><td>${e[2]}</td><td><span class="conf">${e[3]}</span></td></tr>`).join(''));
@@ -562,7 +565,7 @@ const spy=()=>{
   $$('#rail li').forEach(li=>li.classList.toggle('cur',li.dataset.step===cs))}
 };
 addEventListener('scroll',()=>{if(!tick){tick=1;requestAnimationFrame(spy)}},{passive:true});spy();
-document.addEventListener('toggle',()=>setTimeout(spy,480),true);
+document.addEventListener('toggle',e=>{const t=e.target;if(t.classList&&t.classList.contains('step')&&!t.open)t.classList.remove('quiet');setTimeout(spy,480)},true);
 }
 </script>
 </body>
