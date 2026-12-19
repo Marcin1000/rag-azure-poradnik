@@ -20,8 +20,8 @@
 --font-display:"Space Grotesk",ui-sans-serif,system-ui,"Segoe UI",sans-serif;--font-text:Inter,ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;--font-mono:ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace;
 --fs-h1:clamp(2.25rem,1.4rem + 3.6vw,4rem);--fs-h2:clamp(1.75rem,1.3rem + 1.8vw,2.6rem);--fs-h3:1.1875rem;--fs-body:1rem;--fs-sm:.875rem;--fs-xs:.75rem;
 --r-sm:10px;--r-md:14px;--r-lg:20px;--r-xl:28px;--r-pill:999px;
---dur-1:.15s;--dur-2:.28s;--dur-3:.5s;--ease-out:cubic-bezier(.16,1,.3,1);
---z-nav:20;
+--dur-1:.15s;--dur-2:.28s;--dur-3:.5s;--dur-acc:.42s;--ease-out:cubic-bezier(.16,1,.3,1);--ease-in:cubic-bezier(.4,0,1,1);
+--z-nav:20;--z-menu:30;
 }
 /* ===== Semantic tokens: light ===== */
 :root{color-scheme:light;
@@ -66,26 +66,29 @@ h2{font-size:var(--fs-h2);line-height:1.05;letter-spacing:-.03em}
 h3{font-size:var(--fs-h3);line-height:1.25;letter-spacing:-.015em}
 p,li,td{text-wrap:pretty}
 a{color:var(--accent-text);text-decoration-thickness:1px;text-underline-offset:.2em}
-a:hover{text-decoration-thickness:2px}
 b,strong{font-weight:650}
-code{font:.84em/1.4 var(--font-mono);background:var(--accent-bg);color:var(--accent-text);padding:.15em .45em;border-radius:6px;overflow-wrap:anywhere}
+code{font:.84em/1.4 var(--font-mono);background:var(--accent-bg);color:var(--accent-text);padding:.15em .45em;border-radius:6px;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 :focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:6px}
 .w{max-width:76rem;margin:0 auto;padding:0 clamp(1rem,4vw,2rem)}
 .ic{width:1em;height:1em;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* strzałka w ścieżkach portalu: ikona na osi tekstu, nie znak z fontu zastępczego */
+.arr{display:inline-block;width:.95em;height:.95em;margin:0 .12em;vertical-align:-.13em;color:var(--text-muted)}
+.arr svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+b .arr,strong .arr{color:inherit}
 
 /* ===== Hero ===== */
 header{position:relative;isolation:isolate;overflow:hidden;color:var(--hero-ink);padding:clamp(1.5rem,5vw,3rem) 0 clamp(2rem,6vw,4.5rem);
 background:radial-gradient(70rem 30rem at 90% -20%,rgba(255,255,255,.35),transparent 60%),radial-gradient(50rem 40rem at -20% 130%,rgba(0,45,25,.45),transparent 60%),linear-gradient(150deg,var(--green-500),var(--green-600) 45%,var(--green-700))}
 header::before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse at 30% 20%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at 30% 20%,#000 20%,transparent 75%)}
 header::after{content:"";position:absolute;right:-12rem;top:-12rem;width:34rem;height:34rem;border-radius:50%;z-index:-1;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 65%)}
+header .intro .arr{color:inherit}
 .hero{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,3.5rem);align-items:start}
 @media(max-width:62rem){.hero{grid-template-columns:minmax(0,1fr)}}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:clamp(1.75rem,5vw,3rem)}
 .eyebrow{display:inline-flex;align-items:center;gap:.55rem;font:600 var(--fs-xs)/1 var(--font-text);letter-spacing:.1em;text-transform:uppercase;background:rgba(3,20,12,.9);color:#c8f6df;padding:.6rem .85rem;border-radius:var(--r-pill);box-shadow:0 6px 20px -8px rgba(0,0,0,.5)}
 .eyebrow .pulse{width:.45rem;height:.45rem;border-radius:50%;background:var(--green-300);box-shadow:0 0 0 .25rem rgba(95,227,168,.25)}
 .theme-btn{display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:50%;border:1px solid rgba(3,20,12,.25);background:rgba(255,255,255,.18);color:var(--hero-ink);cursor:pointer;font-size:1.15rem;transition:background var(--dur-1)}
-.theme-btn:hover{background:rgba(255,255,255,.3)}
 .theme-btn .moon{display:none}:root[data-theme=dark] .theme-btn .sun{display:none}:root[data-theme=dark] .theme-btn .moon{display:block}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .theme-btn .sun{display:none}:root:not([data-theme=light]) .theme-btn .moon{display:block}}
 header h1{max-width:13ch}
@@ -97,7 +100,7 @@ header h1{max-width:13ch}
 .vt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
 @media(max-width:34rem){.vt{grid-template-columns:minmax(0,1fr)}}
 .vt button{display:grid;grid-template-columns:1.375rem 1fr;gap:.3rem .75rem;align-items:center;font:inherit;text-align:left;padding:1rem 1.1rem;border-radius:var(--r-lg);border:1px solid rgba(3,20,12,.22);background:rgba(255,255,255,.16);color:var(--hero-ink);cursor:pointer;min-height:44px;transition:transform var(--dur-2) var(--ease-out),background var(--dur-1),box-shadow var(--dur-2)}
-.vt button:hover{transform:translateY(-2px);background:rgba(255,255,255,.26)}
+.vt button:active{transform:scale(.985)}
 .vt .radio{display:grid;place-items:center;width:1.375rem;height:1.375rem;border-radius:50%;border:2px solid currentColor;opacity:.75}
 .vt .radio::after{content:"";width:.55rem;height:.55rem;border-radius:50%;background:currentColor;transform:scale(0);transition:transform var(--dur-2) var(--ease-out)}
 .vt button[aria-pressed=true]{background:var(--green-950);color:#eafbf2;border-color:var(--green-950);box-shadow:0 18px 40px -18px rgba(0,0,0,.7)}
@@ -106,7 +109,7 @@ header h1{max-width:13ch}
 .vt b{font:700 1.0625rem/1.25 var(--font-display);letter-spacing:-.01em}
 .vt small{grid-column:2;font-size:var(--fs-sm);line-height:1.45;opacity:.82}
 
-/* ===== Route ===== */
+/* ===== Progress card (hero) ===== */
 .route{position:relative;background:var(--surface);color:var(--text);border-radius:var(--r-xl);padding:clamp(1.1rem,3vw,1.6rem);box-shadow:var(--shadow-hero)}
 .rhead{display:flex;align-items:center;gap:.9rem;margin-bottom:1rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
 .ring{position:relative;width:3.25rem;height:3.25rem;flex:none}
@@ -114,57 +117,114 @@ header h1{max-width:13ch}
 .ring circle{fill:none;stroke-width:5}
 .ring .tr{stroke:var(--surface-3)}.ring .pr{stroke:var(--action);stroke-linecap:round;transition:stroke-dashoffset var(--dur-3) var(--ease-out)}
 .ring span{position:absolute;inset:0;display:grid;place-items:center;font:700 var(--fs-xs)/1 var(--font-text);font-variant-numeric:tabular-nums}
-.rhead b{display:block;font:700 1.125rem/1.2 var(--font-display);letter-spacing:-.01em}
-.rhead small{color:var(--text-muted);font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
+.rhead b{display:block;font:700 1.125rem/1.25 var(--font-display);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.nextl{display:inline-block;margin-top:.2rem;color:var(--text-muted);font-size:var(--fs-sm);line-height:1.4;text-decoration:none}
+.nextl b{display:inline;font:600 var(--fs-sm)/1.4 var(--font-text);color:var(--accent-text);letter-spacing:0}
 .route ol{list-style:none;margin:0;padding:0}
 .route li{position:relative;display:flex;align-items:flex-start;gap:.85rem;padding:.3rem 0}
 /* oś: od środka kółka do środka kolejnego kółka */
-.route li:not(:last-child)::after{content:"";position:absolute;left:calc(1.125rem - 1.5px);top:calc(.3rem + 1.125rem);bottom:calc(-.3rem - 1.125rem);width:3px;border-radius:3px;background:var(--border-strong)}
+.route li:not(:last-child)::after{content:"";position:absolute;left:calc(1.125rem - 1.5px);top:calc(.3rem + 1.125rem);bottom:calc(-.3rem - 1.125rem);width:3px;border-radius:3px;background:var(--border-strong);transition:background var(--dur-3)}
 .route li.done:not(:last-child)::after{background:var(--action)}
-.dot{position:relative;z-index:1;flex:none;display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:50%;border:2.5px solid var(--action);background:var(--surface);color:var(--text);font:700 .8125rem/1 var(--font-text);font-variant-numeric:tabular-nums lining-nums;transition:background var(--dur-2),color var(--dur-2),transform var(--dur-2) var(--ease-out)}
+.dot{position:relative;z-index:1;flex:none;display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:50%;border:2.5px solid var(--action);background:var(--surface);color:var(--text);font:700 .8125rem/1 var(--font-text);font-variant-numeric:tabular-nums lining-nums;transition:background var(--dur-2),color var(--dur-2),box-shadow var(--dur-2)}
 .dot .ic{font-size:1rem;stroke-width:3}
-.done>.dot,.step[data-done=true] .dot{background:var(--action);color:var(--on-action)}
-.opt>.dot,.step.opt .dot{border-style:dashed}
+.done>.dot,.done>a>.dot,.step[data-done=true] .dot{background:var(--action);color:var(--on-action)}
+.opt>.dot,.opt>a>.dot,.step.opt .dot{border-style:dashed}
+.next>.dot,.next>a>.dot{box-shadow:0 0 0 .3rem var(--accent-bg)}
 .route li a{flex:1;color:var(--text);text-decoration:none;font-weight:600;font-size:.9375rem;line-height:1.35;padding:.45rem .6rem;margin:-.1rem -.6rem 0;border-radius:var(--r-sm);transition:background var(--dur-1)}
-.route li a:hover{background:var(--surface-2)}
-.route li:hover .dot{transform:scale(1.07)}
-.route li a span{display:block;margin-top:.15rem;color:var(--text-muted);font-weight:400;font-size:.8125rem}
+.route li a .rs{display:block;margin-top:.15rem;color:var(--text-muted);font-weight:400;font-size:.8125rem}
+.nw{white-space:nowrap}
+.dot.pop{animation:pop .5s var(--ease-out)}
+.dot.pop .ic path{stroke-dasharray:22;animation:draw .42s var(--ease-out) .1s both}
+@keyframes pop{0%{transform:scale(.7)}55%{transform:scale(1.1)}100%{transform:none}}
+@keyframes draw{from{stroke-dashoffset:22}to{stroke-dashoffset:0}}
 
 /* ===== Nav ===== */
-.nav{position:sticky;top:0;z-index:var(--z-nav);background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border-bottom:1px solid var(--border)}
-.nav .w{display:flex;align-items:center;gap:.75rem}
-.tabs{display:flex;gap:.25rem;overflow-x:auto;scrollbar-width:none;padding:.6rem 0;flex:1}
-.tabs::-webkit-scrollbar{display:none}
-.tabs a{flex:none;padding:.55rem .9rem;border-radius:var(--r-pill);text-decoration:none;color:var(--text-muted);font:600 var(--fs-sm)/1.2 var(--font-text);transition:background var(--dur-1),color var(--dur-1)}
-.tabs a:hover{color:var(--text);background:var(--surface-2)}
+.nav{position:sticky;top:0;z-index:var(--z-nav);background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border-bottom:1px solid var(--border);view-transition-name:guide-nav}
+.navin{display:flex;align-items:center;gap:.75rem}
+.secs{position:relative;flex:1}
+.tabs{display:flex;gap:.25rem;padding:.6rem 0;overflow:hidden}
+.tabs a{flex:none;white-space:nowrap;padding:.55rem .9rem;border-radius:var(--r-pill);text-decoration:none;color:var(--text-muted);font:600 var(--fs-sm)/1.2 var(--font-text);transition:background var(--dur-1),color var(--dur-1)}
 .tabs a.on{color:var(--bg);background:var(--text)}
-.navprog{flex:none;display:flex;align-items:center;gap:.5rem;font:600 var(--fs-xs)/1 var(--font-text);color:var(--text-muted);font-variant-numeric:tabular-nums}
-.navprog i{display:block;width:4.5rem;height:.3rem;border-radius:var(--r-pill);background:var(--surface-3);overflow:hidden}
-.navprog i b{display:block;height:100%;width:0;background:var(--action);border-radius:inherit;transition:width var(--dur-3) var(--ease-out)}
-@media(max-width:30rem){.navprog i{display:none}}
+.secbtn{display:none;align-items:center;gap:.5rem;margin:.5rem 0;padding:.55rem .85rem .55rem 1rem;min-height:2.75rem;border-radius:var(--r-pill);border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font:600 var(--fs-sm)/1 var(--font-text);cursor:pointer;box-shadow:var(--shadow-1)}
+.secbtn .ic{color:var(--text-muted);transition:transform var(--dur-2) var(--ease-out)}
+.nav.open .secbtn .ic{transform:rotate(180deg)}
+.nav.compact .secbtn{display:inline-flex}
+.nav.compact .tabs{display:none}
+.nav.compact.open .tabs{display:flex;flex-direction:column;gap:.15rem;position:absolute;z-index:var(--z-menu);top:calc(100% + .1rem);left:0;width:min(19rem,calc(100vw - 2rem));padding:.4rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-2);transform-origin:top left;animation:menu .18s var(--ease-out)}
+.nav.compact .tabs a{padding:.85rem .9rem;border-radius:var(--r-sm);color:var(--text)}
+.nav.compact .tabs a.on{background:var(--accent-bg);color:var(--accent-text)}
+@keyframes menu{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+.navprog{flex:none;padding:.5rem .75rem;border-radius:var(--r-pill);background:var(--surface-2);border:1px solid var(--border);color:var(--text-muted);font:600 var(--fs-xs)/1 var(--font-text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.navprog b{color:var(--text);font-weight:700}
+@media(max-width:40rem){.np-l{display:none}}
+.npline{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--action);transform-origin:left center;transform:scaleX(var(--p,0));transition:transform var(--dur-3) var(--ease-out)}
 
 /* ===== Sections ===== */
 section{padding:clamp(2.75rem,7vw,5rem) 0}
 section+section{border-top:1px solid var(--border)}
 .kicker{display:block;margin-bottom:.75rem;font:600 var(--fs-xs)/1 var(--font-text);letter-spacing:.1em;text-transform:uppercase;color:var(--accent-text)}
 .lead{max-width:64ch;color:var(--text-muted);margin:.6rem 0 1.75rem;font-size:1.0625rem}
+.sub-h{font:700 1.25rem/1.3 var(--font-display);letter-spacing:-.01em;margin:2rem 0 .5rem}
 
-/* ===== Steps ===== */
+/* ===== Steps layout: na desktopie przyklejona lista kroków obok treści ===== */
+.rail{display:none}
+@media(min-width:64rem){
+ .kgrid{display:grid;grid-template-columns:17.5rem minmax(0,1fr);gap:3rem;align-items:start}
+ .rail{display:block;position:sticky;top:5.5rem;max-height:calc(100vh - 7rem);overflow:auto;overscroll-behavior:contain;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-1);scrollbar-width:thin;view-transition-name:guide-rail}
+ .rail .rhead{gap:.75rem;margin-bottom:.6rem;padding:0 .25rem .85rem}
+ .rail .ring{width:2.75rem;height:2.75rem}
+ .rail .rhead b{font-size:1.0625rem}
+ .rk{display:block;color:var(--text-muted);font:600 .6875rem/1.3 var(--font-text);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.15rem}
+ .rail ol{list-style:none;margin:0;padding:0}
+ .rail a{display:flex;align-items:flex-start;gap:.65rem;padding:.45rem .5rem;border-radius:var(--r-sm);color:var(--text-muted);text-decoration:none;font:500 .8125rem/1.35 var(--font-text);transition:background var(--dur-1),color var(--dur-1)}
+ .rail a>span:last-child{padding-top:.22rem}
+ .rail .dot{width:1.625rem;height:1.625rem;border-width:2px;font-size:.6875rem}
+ .rail .dot .ic{font-size:.8rem}
+ .rail li.cur a{background:var(--accent-bg);color:var(--text);font-weight:600}
+ .rail .next>a>.dot{box-shadow:0 0 0 .22rem var(--accent-bg)}
+ .rail li.cur.next>a>.dot{box-shadow:0 0 0 .22rem var(--surface)}
+}
+
+/* ===== Step cards ===== */
 .step{position:relative;margin:0 0 .75rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-1);transition:box-shadow var(--dur-2) var(--ease-out),border-color var(--dur-2)}
-.step:hover{box-shadow:var(--shadow-2);border-color:var(--border-strong)}
 .step[open]{box-shadow:var(--shadow-2);border-color:color-mix(in srgb,var(--action) 35%,var(--border))}
 .step[open]::before{content:"";position:absolute;left:-1px;top:1.25rem;bottom:1.25rem;width:3px;border-radius:0 3px 3px 0;background:var(--action)}
-.step>summary{list-style:none;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1rem;padding:1.1rem 1.25rem;cursor:pointer;border-radius:var(--r-lg);min-height:44px}
+.step>summary{list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:1rem;padding:1.1rem 1.25rem;cursor:pointer;border-radius:var(--r-lg);min-height:44px;-webkit-tap-highlight-color:transparent}
 .step>summary::-webkit-details-marker{display:none}
 .step>summary .dot{width:2.625rem;height:2.625rem;font-size:.875rem}
-.step>summary small{display:block;margin-top:.25rem;color:var(--text-muted);font:400 var(--fs-sm)/1.4 var(--font-text);letter-spacing:0}
-.chev{display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:50%;background:var(--surface-2);color:var(--text-muted);font-size:1.1rem;transition:transform var(--dur-2) var(--ease-out),background var(--dur-1)}
+.sh{padding-top:.55rem}
+.sh small{display:block;margin-top:.3rem;color:var(--text-muted);font:400 var(--fs-sm)/1.45 var(--font-text)}
+.step[data-done=true]:not([open]) h3{color:var(--text-muted)}
+.tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.5rem}
+.tag{display:inline-block;padding:.3rem .55rem;border-radius:var(--r-pill);background:var(--accent-bg);color:var(--accent-text);font:700 .6875rem/1 var(--font-text);letter-spacing:.06em;text-transform:uppercase}
+.chev{display:grid;place-items:center;width:2.25rem;height:2.25rem;margin-top:.19rem;border-radius:50%;background:var(--surface-2);color:var(--text-muted);font-size:1.1rem;transition:transform var(--dur-2) var(--ease-out),background var(--dur-1)}
 .step[open] .chev{transform:rotate(180deg);background:var(--accent-bg);color:var(--accent-text)}
-.tag{display:inline-block;margin-left:.5rem;padding:.3rem .55rem;border-radius:var(--r-pill);background:var(--accent-bg);color:var(--accent-text);font:700 .6875rem/1 var(--font-text);letter-spacing:.06em;text-transform:uppercase;vertical-align:.2em}
 .sb{padding:0 1.25rem 1.4rem 4.875rem}
 .step[open] .sb{animation:rise var(--dur-3) var(--ease-out)}
-@keyframes rise{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-@media(max-width:40rem){.sb{padding:0 1rem 1.1rem}.step>summary{padding:1rem;gap:.75rem}.step>summary .dot{width:2.375rem;height:2.375rem}}
+@keyframes rise{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media(max-width:40rem){
+ .sb{padding:0 1rem 1.15rem}
+ .step>summary{padding:1rem;gap:.75rem}
+ .step>summary .dot{width:2.375rem;height:2.375rem}
+ .sh{padding-top:.45rem}
+ .step h3{font-size:1.0625rem;line-height:1.3}
+ .chev{width:2rem;height:2rem;margin-top:.19rem}
+}
+/* płynne rozwijanie kroków tam, gdzie przeglądarka to obsługuje */
+@supports (interpolate-size:allow-keywords){@media (prefers-reduced-motion:no-preference){
+ :root{interpolate-size:allow-keywords}
+ .step::details-content{block-size:0;overflow-y:clip;transition:block-size var(--dur-acc) var(--ease-out),content-visibility var(--dur-acc) allow-discrete}
+ .step[open]::details-content{block-size:auto}
+}}
+.nomo .step::details-content{transition:none!important}
+.nomo .step[open] .sb{animation:none}
+/* przejście po „Zrobione”: stara treść znika do góry, nowa wjeżdża od dołu */
+@media (prefers-reduced-motion:no-preference){
+ ::view-transition-old(root){animation:vt-out .12s var(--ease-in) both}
+ ::view-transition-new(root){animation:vt-in .34s var(--ease-out) .08s both}
+}
+@keyframes vt-out{to{opacity:0;transform:translateY(-10px)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(14px)}}
 
 /* callouts: ikona wyśrodkowana w kółku */
 .call{display:grid;grid-template-columns:2rem 1fr;gap:.75rem;align-items:start;padding:.85rem 1rem;border-radius:var(--r-md);margin:.9rem 0;font-size:.9375rem;line-height:1.55}
@@ -182,52 +242,85 @@ section+section{border-top:1px solid var(--border)}
 .rec{background:var(--err-bg)}
 .rec>.ico{background:var(--err);color:var(--on-err)}
 .rec>div>b:first-child{color:var(--err)}
-/* lista czynności: numer wyśrodkowany */
+/* lista czynności */
 .todo{list-style:none;margin:1rem 0;padding:0;counter-reset:d}
 .todo>li{display:grid;grid-template-columns:1.75rem 1fr;gap:.85rem;padding:.75rem 0;border-top:1px solid var(--border);counter-increment:d}
 .todo>li:first-child{border-top:0}
 .todo>li::before{content:counter(d);display:grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:8px;background:var(--accent-bg);color:var(--accent-text);font:700 .75rem/1 var(--font-text);font-variant-numeric:tabular-nums}
 .todo>li>div{padding-top:.1rem}
 
-/* tables */
-.scroll{overflow-x:auto;border:1px solid var(--border);border-radius:var(--r-md);margin:1rem 0;background:var(--surface)}
+/* tabele: na desktopie tabela, na telefonie karty bez przewijania w bok */
+.tbl{margin:1rem 0;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);overflow-x:auto}
 .tt{font:700 1rem/1.3 var(--font-display);margin:1.4rem 0 .2rem;letter-spacing:-.01em}
 table{border-collapse:collapse;width:100%;font-size:.9rem}
-th,td{text-align:left;padding:.75rem .95rem;border-bottom:1px solid var(--border);vertical-align:top}
+th,td{text-align:left;padding:.75rem .95rem;border-bottom:1px solid var(--border);vertical-align:top;overflow-wrap:break-word}
 tbody tr:last-child td{border-bottom:0}
 th{background:var(--surface-2);color:var(--text-muted);font:600 .6875rem/1.3 var(--font-text);letter-spacing:.07em;text-transform:uppercase}
 tbody tr{transition:background var(--dur-1)}
-tbody tr:hover{background:color-mix(in srgb,var(--accent-bg) 50%,transparent)}
-.conf{display:inline-block;padding:.25rem .55rem;border-radius:var(--r-pill);border:1px solid var(--border-strong);color:var(--text-muted);font:600 .75rem/1.3 var(--font-text)}
-@media(max-width:40rem){
+.kv td:first-child{color:var(--text-muted);font-weight:500}
+.conf{display:inline-block;padding:.25rem .55rem;border-radius:8px;border:1px solid var(--border-strong);color:var(--text-muted);font:600 .75rem/1.3 var(--font-text)}
+@media(max-width:45rem){
+ .tbl{border:0;border-radius:0;background:none;overflow:visible}
+ .stack,.stack tbody,.stack tr,.stack td{display:block}
  .stack thead{display:none}
- .stack tr{display:grid;gap:.15rem;padding:.8rem .9rem;border-bottom:1px solid var(--border)}
- .stack tbody tr:last-child{border-bottom:0}
- .stack td{display:grid;grid-template-columns:6.25rem 1fr;gap:.75rem;border:0;padding:.2rem 0}
- .stack td::before{content:attr(data-l);color:var(--text-muted);font:600 .6875rem/1.7 var(--font-text);letter-spacing:.06em;text-transform:uppercase}
+ .stack tr{padding:.85rem 1rem;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface)}
+ .stack tr+tr{margin-top:.5rem}
+ .stack td{padding:0;border:0}
  .stack td:empty{display:none}
- tbody tr:hover{background:none}}
+ .stack td:first-child{font-weight:650;font-size:.9375rem;line-height:1.4}
+ .stack td+td{margin-top:.6rem}
+ .stack td+td::before{content:attr(data-l);display:block;margin-bottom:.15rem;color:var(--text-muted);font:600 .6875rem/1.4 var(--font-text);letter-spacing:.06em;text-transform:uppercase}
+ .kv td:first-child{font:500 .8125rem/1.4 var(--font-text);color:var(--text-muted)}
+ .kv td:nth-child(2){margin-top:.15rem;font-size:.9375rem;line-height:1.45}
+ .kv td:nth-child(3){margin-top:.45rem;padding-left:.65rem;border-left:2px solid var(--border-strong);color:var(--text-muted);font-size:.8125rem;line-height:1.5}
+ .kv td::before{content:none!important}
+}
 
-/* code */
+/* kod: zawijany, bez przewijania w bok */
 .codebox{margin:1rem 0;border-radius:var(--r-md);background:var(--code-bg);box-shadow:var(--shadow-1);overflow:hidden}
-.codebox .bar{display:flex;align-items:center;justify-content:space-between;padding:.45rem .5rem .45rem 1rem;border-bottom:1px solid rgba(255,255,255,.07)}
-.codebox .dots{display:flex;gap:.35rem}.codebox .dots i{width:.6rem;height:.6rem;border-radius:50%;background:rgba(255,255,255,.16)}
-.copy{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem .75rem;min-height:2.25rem;border-radius:var(--r-sm);border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#dff8ea;font:600 .8125rem/1 var(--font-text);cursor:pointer;transition:background var(--dur-1)}
-.copy:hover{background:rgba(255,255,255,.14)}
-pre{margin:0;padding:1rem 1.1rem 1.15rem;overflow-x:auto;color:var(--code-text);font:.8125rem/1.65 var(--font-mono)}
+.codebox .bar{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.45rem .5rem .45rem 1rem;border-bottom:1px solid rgba(255,255,255,.08)}
+.lang{color:#9cc9b2;font:600 .6875rem/1 var(--font-text);letter-spacing:.08em;text-transform:uppercase}
+.copy{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem .75rem;min-height:2.25rem;border-radius:var(--r-sm);border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#dff8ea;font:600 .8125rem/1 var(--font-text);cursor:pointer;transition:background var(--dur-1),color var(--dur-1)}
+.copy .ok{display:none}.copy.done .ok{display:block}.copy.done .cp{display:none}
+.copy.done{color:var(--green-300);border-color:rgba(95,227,168,.35)}
+pre{margin:0;padding:1rem 1.1rem 1.15rem;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;color:var(--code-text);font:.8125rem/1.65 var(--font-mono)}
 
-/* button */
-.done-btn{display:inline-flex;align-items:center;gap:.55rem;margin-top:.5rem;padding:.75rem 1.15rem;min-height:2.875rem;border-radius:var(--r-md);border:1.5px solid var(--action);background:transparent;color:var(--text);font:600 .9375rem/1 var(--font-text);cursor:pointer;transition:background var(--dur-1),transform var(--dur-1),box-shadow var(--dur-2)}
-.done-btn .ic{font-size:1.05rem;stroke-width:2.5}
-.done-btn:hover{background:var(--accent-bg)}
-.done-btn:active{transform:scale(.98)}
-.step[data-done=true] .done-btn{background:var(--action);color:var(--on-action);box-shadow:0 10px 24px -12px var(--action)}
+/* przycisk „Zrobione” */
+.sfoot{margin-top:1.1rem}
+.done-btn{display:inline-flex;align-items:center;gap:.6rem;padding:.8rem 1.2rem .8rem 1rem;min-height:3rem;border-radius:var(--r-md);border:1.5px solid var(--text);background:var(--text);color:var(--bg);font:600 .9375rem/1.1 var(--font-text);cursor:pointer;box-shadow:0 10px 24px -14px rgba(6,20,13,.6);transition:background var(--dur-1),color var(--dur-1),border-color var(--dur-1),transform var(--dur-1) var(--ease-out),box-shadow var(--dur-2)}
+.done-btn .ic{font-size:1.1rem;stroke-width:2.6;color:var(--green-400)}
+.done-btn:active{transform:scale(.97)}
+.done-btn[aria-pressed=true]{background:var(--accent-bg);border-color:transparent;color:var(--accent-text);box-shadow:none}
+.done-btn[aria-pressed=true] .ic{color:var(--accent-text)}
+:root[data-theme=dark] .done-btn .ic{color:var(--green-700)}
+:root[data-theme=dark] .done-btn[aria-pressed=true] .ic{color:var(--accent-text)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .done-btn .ic{color:var(--green-700)}:root:not([data-theme=light]) .done-btn[aria-pressed=true] .ic{color:var(--accent-text)}}
 
 #src,#good{padding-left:1.25rem}#src li,#good li{margin:.45rem 0}
 footer{padding:2.5rem 0 4.5rem;border-top:1px solid var(--border);color:var(--text-muted);font-size:var(--fs-sm)}
+
+/* hover tylko dla myszy: na telefonie nie zostaje podświetlenie po dotknięciu */
+@media (hover:hover){
+ a:hover{text-decoration-thickness:2px}
+ .theme-btn:hover{background:rgba(255,255,255,.3)}
+ .vt button:hover{transform:translateY(-2px);background:rgba(255,255,255,.26)}
+ .vt button[aria-pressed=true]:hover{background:var(--green-950)}
+ .route li a:hover{background:var(--surface-2)}
+ .tabs a:hover{color:var(--text);background:var(--surface-2)}
+ .tabs a.on:hover{color:var(--bg);background:var(--text)}
+ .nav.compact .tabs a:hover{background:var(--surface-2);color:var(--text)}
+ .rail a:hover{background:var(--surface-2);color:var(--text)}
+ .step:not([open]):hover{box-shadow:var(--shadow-2);border-color:var(--border-strong)}
+ .step>summary:hover .chev{background:var(--surface-3)}
+ tbody tr:hover{background:color-mix(in srgb,var(--accent-bg) 45%,transparent)}
+ .copy:hover{background:rgba(255,255,255,.14)}
+ .done-btn:hover{box-shadow:0 14px 28px -14px rgba(6,20,13,.75)}
+ .done-btn[aria-pressed=true]:hover{background:color-mix(in srgb,var(--accent-bg) 70%,var(--action) 30%)}
+ .secbtn:hover{border-color:var(--text-muted)}
+}
 @media(pointer:coarse){.tabs a{padding:.7rem 1rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(forced-colors:active){.dot,.done-btn,.vt button{border:2px solid CanvasText}.route li:not(:last-child)::after{background:CanvasText}}
+@media(forced-colors:active){.dot,.done-btn,.vt button,.secbtn,.navprog{border:2px solid CanvasText}.route li:not(:last-child)::after,.npline{background:CanvasText}}
 </style>
 </head>
 <body>
@@ -259,55 +352,72 @@ footer{padding:2.5rem 0 4.5rem;border-top:1px solid var(--border);color:var(--te
      <li><svg class="ic"><use href="#i-clock"/></svg>ok. 60-90 minut</li>
      <li><svg class="ic"><use href="#i-coin"/></svg>Basic ok. 2,2 EUR/dzień</li>
     </ul>
-    <div class="pick" id="pickLbl">Wybierz wariant, kroki dopasują się do wyboru</div>
+    <div class="pick" id="pickLbl">Wybierz wariant. Lista kroków dopasuje się do wyboru</div>
     <div class="vt" role="group" aria-labelledby="pickLbl">
-     <button id="vB" type="button" aria-pressed="true"><span class="radio"></span><b>Basic + managed identity</b><small>Zalecany. Ok. 2,2 EUR za każdy dzień istnienia usługi Search. Umożliwia Foundry IQ.</small></button>
-     <button id="vA" type="button" aria-pressed="false"><span class="radio"></span><b>Free + klucze</b><small>0 zł za wyszukiwarkę. 50 MB, połączenia kluczami, bez Foundry IQ.</small></button>
+     <button id="vB" type="button" aria-pressed="true"><span class="radio"></span><b>Basic + managed identity</b><small>Zalecany. Ok. 2,2 EUR za każdy dzień działania usługi Search. Obsługuje Foundry IQ.</small></button>
+     <button id="vA" type="button" aria-pressed="false"><span class="radio"></span><b>Free + klucze</b><small>Wyszukiwarka bez opłat. Limit 50 MB, połączenia kluczami API, bez Foundry IQ.</small></button>
     </div>
    </div>
-   <div class="route">
+   <div class="route" id="routeCard">
     <div class="rhead">
-     <div class="ring"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="tr" cx="26" cy="26" r="22"/><circle class="pr" id="ringPr" cx="26" cy="26" r="22" stroke-dasharray="138.23" stroke-dashoffset="138.23"/></svg><span id="pct">0%</span></div>
-     <div><b>Twoja trasa</b><small id="pc">0 z 0 kroków</small></div>
+     <div class="ring"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="tr" cx="26" cy="26" r="22"/><circle class="pr js-ring" cx="26" cy="26" r="22" stroke-dasharray="138.23" stroke-dashoffset="138.23"/></svg><span class="js-pct">0%</span></div>
+     <div><b class="js-pc">Ukończono 0 z 12 kroków</b><a class="nextl" id="nextLink" href="#kroki"></a></div>
     </div>
-    <ol id="route"></ol>
+    <ol id="route" aria-label="Lista kroków"></ol>
    </div>
   </div>
  </div>
 </header>
-<nav class="nav" aria-label="Sekcje"><div class="w"><div class="tabs"><a href="#kroki">Kroki</a><a href="#problemy">Gdy coś nie działa</a><a href="#zrodla">Źródła</a></div><div class="navprog" aria-hidden="true"><i><b id="npb"></b></i><span id="npc"></span></div></div></nav>
+<nav class="nav" id="nav" aria-label="Sekcje poradnika"><div class="w navin">
+ <div class="secs">
+  <button class="secbtn" id="secBtn" type="button" aria-expanded="false" aria-controls="tabs"><span id="secCur">Sekcje</span><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button>
+  <div class="tabs" id="tabs"><a href="#kroki">Kroki</a><a href="#problemy">Problemy</a><a href="#zrodla">Źródła</a></div>
+ </div>
+ <span class="navprog" aria-hidden="true"><span class="np-l">Ukończono </span><b id="npc">0</b>/<span id="npt">12</span></span>
+</div><span class="npline" aria-hidden="true"></span></nav>
 
-<section id="kroki"><div class="w">
- <span class="kicker">Instrukcja</span>
- <h2>Kroki</h2>
- <p class="lead">Kliknij krok, żeby go rozwinąć. „Oznacz jako zrobione” zapisuje postęp w tej przeglądarce. Każdy krok kończy się kontrolą. Krok z przerywaną obwódką jest opcjonalny.</p>
- <div id="steps"></div>
-</div></section>
+<section id="kroki"><div class="w"><div class="kgrid">
+ <aside class="rail" aria-label="Postęp i lista kroków">
+  <div class="rhead">
+   <div class="ring"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="tr" cx="26" cy="26" r="22"/><circle class="pr js-ring" cx="26" cy="26" r="22" stroke-dasharray="138.23" stroke-dashoffset="138.23"/></svg><span class="js-pct">0%</span></div>
+   <div><small class="rk">Ukończono</small><b class="js-pc2">0 z 12 kroków</b></div>
+  </div>
+  <ol id="rail"></ol>
+ </aside>
+ <div class="kmain">
+  <span class="kicker">Instrukcja</span>
+  <h2>Kroki</h2>
+  <p class="lead">Rozwiń krok, wykonaj czynności i porównaj wynik z polem „Sprawdź”. Przycisk „Zrobione, przejdź dalej” zapisuje postęp w tej przeglądarce i otwiera następny krok. Kroki z przerywaną obwódką są opcjonalne.</p>
+  <div id="steps"></div>
+ </div>
+</div></div></section>
 
 <section id="problemy"><div class="w">
  <span class="kicker">Diagnostyka</span>
- <h2>Gdy coś nie działa</h2>
+ <h2>Problemy i rozwiązania</h2>
  <p class="lead">Najczęstsze objawy przy tej konfiguracji, w kolejności, w jakiej zwykle się pojawiają.</p>
- <div class="scroll"><table class="stack"><thead><tr><th>Objaw lub komunikat</th><th>Przyczyna</th><th>Co zrobić</th></tr></thead><tbody id="trb"></tbody></table></div>
+ <div class="tbl"><table class="stack"><thead><tr><th>Objaw lub komunikat</th><th>Przyczyna</th><th>Co zrobić</th></tr></thead><tbody id="trb"></tbody></table></div>
 </div></section>
 
 <section id="zrodla"><div class="w">
  <span class="kicker">Weryfikacja</span>
  <h2>Źródła</h2>
- <p class="lead">Dokumentacja Microsoft. Daty w nawiasach to data aktualizacji strony albo sprawdzenia.</p>
+ <p class="lead">Dokumentacja Microsoft. Data w nawiasie to ostatnia aktualizacja strony albo dzień sprawdzenia.</p>
  <ol id="src"></ol>
 </div></section>
 
 <footer><div class="w">Poradnik oparty na dokumentacji Microsoft i wdrożeniu przeprowadzonym w portalu w grudniu 2026. Nazwy w portalu Azure i Foundry często się zmieniają. Jeśli czegoś nie widać, wpisz nazwę w pole Search nad menu zasobu.</div></footer>
+<p class="sr" id="live" aria-live="polite"></p>
 
 <script>
 {
-const D={"steps": [{"id": "s1", "t": "Sprawdź konto, katalog i dozwolone regiony", "sub": "5 minut, oszczędza godzinę walki z błędami", "where": "portal.azure.com → konto w prawym górnym rogu oraz wyszukiwarka: <b>Policy<\/b>", "do": ["Zaloguj się na <a href=\"https://portal.azure.com\">portal.azure.com<\/a> tym samym kontem, którym aktywowałeś Azure for Students.", "Kliknij swoje konto w prawym górnym rogu → <b>Switch directory<\/b> i sprawdź, w którym katalogu jest subskrypcja <b>Azure for Students<\/b>. Pracuj w tym katalogu.", "W wyszukiwarce wpisz <b>Education<\/b>. Zobaczysz dostępny kredyt, datę wygaśnięcia i koszty bieżącego miesiąca. Kredyt może być podany w EUR albo USD, zależnie od konta.", "W wyszukiwarce wpisz <b>Policy<\/b> → <b>Authoring<\/b> → <b>Assignments<\/b> → <b>Allowed resource deployment regions<\/b> → <b>Parameters<\/b>. Zapisz listę <b>Allowed locations<\/b>.", "Wybierz <b>jeden<\/b> region, który jest jednocześnie na liście Allowed locations i (jeśli planujesz Foundry IQ) ma w tabeli Microsoft znaczniki w kolumnach <b>Semantic ranker<\/b> i <b>Agentic retrieval<\/b>. Twórz w nim wszystkie zasoby."], "alert": "<b>Region decyduje, czy później zadziała Foundry IQ.<\/b> Baza wiedzy Foundry IQ (krok 11) wymaga w regionie usługi Search funkcji <b>semantic ranker<\/b> i <b>agentic retrieval<\/b>. Regionu usługi Search nie da się zmienić po jej utworzeniu, a portal pozwala ją utworzyć w regionie bez tych funkcji bez żadnego ostrzeżenia. Komunikat „Semantic ranker is not available in your search service's location” pojawia się dopiero później, w Premium features. Zwykły RAG z kroków 1-10 działa w każdym regionie.<br><br><b>Jak sprawdzić przed utworzeniem zasobów:<\/b><ol><li>Otwórz tabelę Microsoft <a href=\"https://learn.microsoft.com/en-us/azure/search/search-region-support\" target=\"_blank\" rel=\"noopener\">Azure AI Search regions list<\/a> (aktualizacja 26.11.2026) → sekcja <b>Azure Public regions → Europe<\/b>.<\/li><li>Przy regionach z listy Allowed locations sprawdź kolumny <b>Semantic ranker<\/b> i <b>Agentic retrieval<\/b>. Obie muszą mieć znacznik. Kolumna <b>AI enrichment<\/b> nie jest potrzebna dla kroków z tego poradnika.<\/li><li>Wybierz pierwszy region, który spełnia oba warunki.<\/li><\/ol>Stan na 26.11.2026: w Europie oba znaczniki mają m.in. Poland Central, Sweden Central, Germany West Central, West Europe, North Europe, France Central, Italy North, Spain Central, Switzerland North i UK South. <b>Austria East ich nie ma.<\/b> Lista się zmienia, więc sprawdź tabelę w dniu tworzenia zasobów.", "check": "Masz jeden region, który jest na liście Allowed locations, a jeśli planujesz Foundry IQ, ma w tabeli Microsoft semantic ranker i agentic retrieval."}, {"id": "s2", "t": "Utwórz grupę zasobów", "sub": "Kontener na wszystkie elementy RAG", "where": "Wyszukiwarka: <b>Resource groups<\/b> → <b>+ Create<\/b>", "set": [["Subscription", "Azure for Students", ""], ["Resource group", "rg-rag-demo", "Jedna grupa na cały test ułatwia sprzątanie"], ["Region", "region z kroku 1", ""]], "do": ["Uzupełnij pola jak w tabeli → <b>Review + create<\/b> → <b>Create<\/b>.", "Opcjonalnie w zakładce <b>Tags<\/b> dodaj np. <code>projekt = rag-demo<\/code>, łatwiej potem filtrować koszty."], "check": "Grupa jest na liście. Grupa zasobów nic nie kosztuje i nie ma planu do wyboru."}, {"id": "s3", "t": "Utwórz konto magazynu (Storage account)", "sub": "Tu trafią dokumenty źródłowe", "where": "Grupa zasobów → <b>+ Create<\/b> → wyszukaj <b>Storage account<\/b> → <b>Create<\/b>", "set": [["Storage account name", "np. ragdocs2026xx", "3 do 24 znaków, tylko małe litery i cyfry, unikalna globalnie"], ["Region", "region z kroku 1", ""], ["Primary service", "Azure Blob Storage or Azure Data Lake Storage Gen 2", ""], ["Primary workload", "dowolny", "To tylko podpowiedź ustawień, nie ogranicza konta"], ["Performance", "Standard", ""], ["Redundancy", "LRS", "Najtańsza, wystarczy do testów"], ["Advanced → Hierarchical namespace", "wyłączone", ""], ["Advanced → SFTP", "wyłączone", "Włączone kosztuje 0,30 USD za każdą godzinę"], ["Advanced → Allow storage account key access", "włączone", ""], ["Advanced → Access tier", "Hot", "Dokumenty RAG są czytane często"], ["Networking → Public network access", "Enabled from all networks", "Kreator wymaga publicznego dostępu"], ["Data protection → Enable soft delete for blobs", "włączone, 7 dni", "Potrzebne do śledzenia usunięć w indeksie"], ["Encryption", "Microsoft-managed keys", ""], ["Defender for Storage", "nie włączaj", "To płatny plan"]], "do": ["Przejdź zakładki <b>Basics<\/b>, <b>Advanced<\/b>, <b>Networking<\/b>, <b>Data protection<\/b>, <b>Encryption<\/b> z ustawieniami z tabeli.", "<b>Review + create<\/b> → <b>Create<\/b>. Poczekaj na <b>Deployment succeeded<\/b>."], "check": "Konto ma status Succeeded. W <b>Overview<\/b> widzisz Performance Standard i Replication LRS."}, {"id": "s4", "t": "Dodaj kontener i wgraj pliki", "sub": "Na start 3 do 5 dokumentów", "where": "Storage account → <b>Data storage<\/b> → <b>Containers<\/b>", "do": ["<b>+ Container<\/b> → nazwa np. <code>dokumenty<\/code> → poziom dostępu <b>Private<\/b> → <b>Create<\/b>.", "Otwórz kontener → <b>Upload<\/b> → wybierz pliki → <b>Upload<\/b>.", "Działają PDF z warstwą tekstową, DOCX, MD i TXT. Skany bez tekstu wymagają płatnego OCR.", "Nie wgrywaj danych firmowych ani osobowych. Na test wystarczą materiały ze studiów albo publiczne dokumenty."], "check": "W kontenerze widzisz pliki z rozmiarem większym niż 0 B. Dla porównania: 5 plików ze studiów dało indeks ok. 4 MB."}, {"id": "s5", "t": "Utwórz zasób Foundry i wdroż dwa modele", "sub": "Model do wektorów i model czatu dla agenta", "where": "Grupa zasobów → <b>+ Create<\/b> → <b>Microsoft Foundry<\/b> → <b>Create<\/b>, potem <a href=\"https://ai.azure.com\">ai.azure.com<\/a>", "set": [["Name", "np. foundry-rag-xx", ""], ["Region", "region z kroku 1", ""], ["Default project name", "np. rag-projekt", ""], ["Agent service / Storage / Cosmos DB", "zostaw domyślne", "Cosmos DB jest tylko dla „standard agent setup”"], ["Inbound networking", "All networks", ""], ["Identity", "System assigned: On", ""]], "do": ["Utwórz zasób → <b>Review + create<\/b> → <b>Create<\/b>.", "Na <a href=\"https://ai.azure.com\">ai.azure.com<\/a> → projekt → <b>Models<\/b> → <b>text-embedding-3-small<\/b> → <b>Deploy<\/b> → typ <b>Standard<\/b> lub <b>Global Standard<\/b>. Zapisz nazwę wdrożenia.", "Wdroż model czatu <b>gpt-4.1-mini<\/b>. Sprawdzone 19.12.2026: z nim narzędzie Azure AI Search w agencie działa. Przy gpt-5-mini narzędzie było wyszarzone z komunikatem, że nie działa z wybranym modelem. Do Foundry IQ (krok 11) portal wymienia gpt-4o, gpt-4o-mini, gpt-5, gpt-5-mini i gpt-5-nano, więc dla tej ścieżki wdroż dodatkowo np. gpt-4o-mini.", "Jeśli wdrożenie odmawia z powodu limitu, zmniejsz limit tokenów na minutę albo wybierz inny typ wdrożenia."], "check": "W <b>Models → Deployments<\/b> masz wdrożenie embeddingowe i wdrożenie czatu ze statusem Succeeded."}, {"id": "s6", "t": "Utwórz Azure AI Search (Foundry IQ)", "sub": "Silnik, który przechowuje fragmenty i wektory", "where": "Grupa zasobów → <b>+ Create<\/b> → <b>Foundry IQ (Azure AI Search)<\/b> → <b>Create<\/b>", "set": [["Service name", "np. search-rag-xx", "Małe litery, cyfry, myślniki, unikalna globalnie"], ["Location", "region z kroku 1", "Regionu nie da się później zmienić. Od niego zależy, czy zadziała Foundry IQ (krok 1). Portal nie ostrzega przy tworzeniu"], ["Pricing tier", {"B": "Basic (Change Pricing Tier → Basic)", "A": "Free (Change Pricing Tier → Free)"}, {"B": "Wymagany do managed identity i Foundry IQ. Ok. 2,2 EUR za każdy dzień istnienia", "A": "0 zł. Jedna usługa Free na subskrypcję, 50 MB"}], ["Scale", "bez zmian", "Basic: 1 replika, 1 partycja"], ["Networking", "Public", "Wymagane przez kreator"]], "do": ["Kliknij <b>Change Pricing Tier<\/b> i wybierz tier przed utworzeniem. Domyślnie podpowiada się droższy Standard.", "Nie wybieraj Serverless: to wersja preview.", "<b>Review + create<\/b> → <b>Create<\/b>."], "check": "Usługa ma status Running, a w <b>Overview<\/b> widzisz poprawny Pricing tier."}, {"id": "s7", "v": "B", "t": "Włącz tożsamość i nadaj role", "sub": "Tylko wariant Basic. Połączenia bez kluczy", "where": "Najpierw dwa <b>ustawienia<\/b> w menu usługi Search. Potem <b>role<\/b> w Access control (IAM) trzech zasobów", "set": [["USTAWIENIE, nie rola: Search → Security + networking → Keys", "API access control: Both → Save", "Nie szukaj tego w IAM. Keys i Identity są w grupie Security + networking, nie w Settings. Najprościej wpisz Keys w pole Search nad menu usługi"], ["USTAWIENIE, nie rola: Search → Security + networking → Identity", "Zakładka System assigned: Status On → Save", "Bez tego usługa Search nie pojawi się na liście tożsamości przy rolach"]], "roles": [["Storage account", "Storage Blob Data Reader", "Managed identity", "typ Search service → usługa Search"], ["Zasób Foundry", "Cognitive Services OpenAI User", "Managed identity", "typ Search service → usługa Search"], ["Usługa Search", "Search Service Contributor", "User, group, or service principal", "Twoje konto (imię lub mail)"], ["Usługa Search", "Search Index Data Contributor", "User, group, or service principal", "Twoje konto"], ["Usługa Search", "Search Index Data Reader", "User, group, or service principal", "Twoje konto"], ["Usługa Search", "Search Index Data Reader (drugie przypisanie)", "Managed identity", "projekt Foundry, np. rag-projekt. Jeśli nie ma takiego typu: All system-assigned managed identities i wyszukaj po nazwie"]], "do": ["Rolę nadajesz zawsze tak samo: zasób → <b>Access control (IAM)<\/b> → <b>+ Add<\/b> → <b>Add role assignment<\/b> → wpisz nazwę roli w pole wyszukiwania na zakładce <b>Job function roles<\/b> → zaznacz → <b>Next<\/b> → <b>Assign access to<\/b> według tabeli → <b>+ Select members<\/b> → wybierz → <b>Select<\/b> → <b>Review + assign<\/b>.", "Każda rola to osobne przypisanie. Role Search mogą być opisane jako „Azure Cognitive Search” (stara nazwa usługi).", "Storage Blob Data Reader nadawaj z IAM <b>konta Storage<\/b>. W IAM innego zasobu portal może tej roli nie pokazać.", "Odczekaj 5 do 10 minut. Uprawnienia propagują się z opóźnieniem."], "check": "Storage → <b>Access control (IAM)<\/b> → <b>Role assignments<\/b>: widać usługę Search z rolą Storage Blob Data Reader."}, {"id": "s7a", "v": "A", "t": "Przygotuj klucze zamiast ról", "sub": "Tylko wariant Free", "where": "Search → <b>Security + networking → Keys<\/b>, zasób Foundry → <b>Keys and Endpoint<\/b>", "do": ["W Search sprawdź, że <b>API access control<\/b> to <b>API keys<\/b> albo <b>Both<\/b>.", "Klucza Storage nie kopiujesz: kreator zbuduje połączenie kluczem konta, jeśli odznaczysz managed identity.", "Klucze traktuj jak hasła. Nie wklejaj ich do kodu ani do repozytorium."], "check": "Wiesz, gdzie są klucze Search i endpoint Foundry."}, {"id": "s8", "t": "Uruchom kreator Import data → RAG", "sub": "Kreator tworzy wszystkie obiekty indeksu", "where": "Search → <b>Overview<\/b> → <b>Import data<\/b>", "set": [["Źródło", "Azure Blob Storage", ""], ["Scenariusz", "RAG", "Kafelek RAG, nie Keyword search"], ["Storage account, container", "z kroków 3 i 4", ""], ["Enable deletion tracking", "zaznacz", "Wymaga soft delete z kroku 3"], ["Authenticate using managed identity", {"B": "zaznacz, System-assigned", "A": "odznacz (połączenie kluczem)"}, ""], ["Document-level access / uprawnienia (jeśli kreator pokazuje)", "nie zaznaczaj", "Z włączonym filtrem uprawnień wyszukiwanie zwraca 0 wyników (krok 9)"], ["Vectorize text → Kind", "Microsoft Foundry", "Zasób z kroku 5"], ["Model deployment", "text-embedding-3-small", ""], ["Authentication type", {"B": "System assigned identity", "A": "API key"}, ""], ["Vectorize images", "pomiń", "OCR jest płatny"], ["Semantic ranker", "zaznacz, jeśli dostępny", "W regionie bez semantic rankera opcja jest niedostępna. To nie blokuje kroków 9 i 10"], ["Schedule", "Once", ""], ["Objects name prefix", "np. rag-docs", ""]], "do": ["Przejdź kreator z ustawieniami z tabeli. Przy embeddingach potwierdź naliczanie opłat.", "Na końcu <b>Create<\/b>. Kreator tworzy data source, skillset (podział na fragmenty i embeddingi), index z polem wektorowym i indexer.", "Nie twórz indeksu ręcznie."], "check": "Pojawia się komunikat o utworzeniu obiektów i indekser rusza sam."}, {"id": "s9", "t": "Sprawdź indeks w Search explorer", "sub": "Zanim podłączysz agenta", "where": "Search → <b>Search management<\/b> → <b>Indexers<\/b>, potem <b>Indexes<\/b>", "do": ["<b>Indexers<\/b> → indekser → status <b>Success<\/b>, 0 błędów.", "<b>Indexes<\/b> → indeks: <b>Documents<\/b> to liczba fragmentów (więcej niż plików), a <b>Vector index quota usage<\/b> jest większe od 0. Przykład: 5 plików dało 157 fragmentów i ok. 950 KB wektorów.", "Otwórz indeks → <b>Search explorer<\/b> → <b>View → JSON view<\/b> → wklej zapytanie z ramki, podmień pytanie → <b>Search<\/b>.", "Jeśli nad edytorem jest baner „This index uses permission-based result filtering” i <b>Query as: Signed-in user<\/b>, a wynik to <code>\"@odata.count\": 0<\/code>, filtr uprawnień odcina wszystkie fragmenty. Do testu przełącz Query as na <b>Elevated rights<\/b>. Na stałe wyłącz filtr: indeks → <b>Edit JSON<\/b> → <code>\"permissionFilterOption\": \"enabled\"<\/code> zmień na <code>\"disabled\"<\/code> → <b>Save<\/b>. Bez tego agent w kroku 10 też dostanie 0 wyników."], "code": "{\n  \"search\": \"Twoje pytanie o treść dokumentu\",\n  \"count\": true,\n  \"vectorQueries\": [\n    { \"kind\": \"text\", \"text\": \"Twoje pytanie o treść dokumentu\", \"fields\": \"text_vector\" }\n  ],\n  \"select\": \"chunk_id,title,chunk\"\n}", "check": "Przy <b>Query as: Signed-in user<\/b> widzisz fragmenty tekstu (pole chunk) z tytułem pliku."}, {"id": "s10", "t": "Podłącz indeks do agenta w Foundry", "sub": "Ścieżka sprawdzona 19.12.2026", "where": "<a href=\"https://ai.azure.com\">ai.azure.com<\/a> → Twój projekt → <b>Agents<\/b>", "do": ["Projekt → <b>Connected resources<\/b> (w ustawieniach projektu) → <b>Add connection<\/b> → <b>Azure AI Search<\/b> → wybierz usługę → uwierzytelnianie: {AUTH} → <b>Add connection<\/b>. Jeśli połączenie powstanie przy dodawaniu narzędzia, ten punkt możesz pominąć.", "<b>Agents<\/b> → <b>Create agent<\/b> → model <b>gpt-4.1-mini<\/b> z kroku 5.", "Wklej instrukcje z ramki poniżej.", "Narzędzie dodajesz w sekcji <b>Narzędzia<\/b> (Tools) → <b>Dodaj<\/b> → zakładka <b>Skonfigurowano<\/b> → <b>Azure AI Search<\/b> → wybierz połączenie i indeks → zapisz. Sekcja <b>Wiedza<\/b> (Knowledge) prowadzi tylko do Foundry IQ (krok 11).", "Formularz nie pozwala wybrać typu zapytania. W YAML agenta jest <code>query_type: simple<\/code> i <code>top_k: 5<\/code>, a w playgroundzie nie da się tego zmienić. Do testu to wystarcza, cytaty działają.", "Usuń z narzędzi agenta <b>web search<\/b>, jeśli jest dodany. Inaczej agent może odpowiadać z internetu zamiast z Twoich plików.", "W playgroundzie zadaj 3 pytania: dwa z treści plików i jedno spoza nich. Sprawdź cytowania i czy agent odmawia przy pytaniu spoza źródeł. Każdą serię pytań zaczynaj w nowym czacie, bo długa historia zwiększa zużycie tokenów."], "code": "Odpowiadasz wyłącznie na podstawie wyników z narzędzia Azure AI Search.\nZawsze podawaj cytowania do źródeł.\nJeśli w źródłach nie ma odpowiedzi, napisz wprost, że jej nie znalazłeś. Nie zgaduj.\nOdpowiadaj po polsku, zwięźle.", "check": "Odpowiedzi z dokumentów mają cytowania, a na pytanie spoza dokumentów agent mówi, że nie ma informacji."}, {"id": "s11", "v": "B", "opt": true, "t": "Opcjonalnie: wariant Foundry IQ (baza wiedzy)", "sub": "Agentic retrieval. Wymaga regionu z semantic rankerem", "where": "Search → <b>Agentic retrieval<\/b>, potem agent w Foundry → <b>Wiedza<\/b>", "do": ["<b>Warunki:<\/b> usługa Search w tierze Basic lub wyższym, w regionie z agentic retrieval i semantic ranker (krok 1). Jeśli Twoja usługa jest w regionie bez nich (np. Austria East), musisz utworzyć nową usługę Search w innym dozwolonym regionie i powtórzyć kroki 7 i 8 dla niej.", "Włącz semantic ranker: Search → <b>Settings → Premium features<\/b> → <b>Semantic ranker<\/b> → plan <b>Free<\/b> (1000 zapytań miesięcznie) → <b>Select plan<\/b>. W regionie bez tej funkcji portal pokaże „Semantic ranker is not available in your search service's location”.", "Dodatkowa rola: zasób Foundry → IAM → <b>Cognitive Services User<\/b> dla tożsamości usługi Search (Managed identity). Bez niej baza wiedzy nie wywoła modelu, który planuje zapytania.", "W Foundry wdroż model czatu obsługiwany przez bazę wiedzy, np. <b>gpt-4o-mini<\/b> albo <b>gpt-5-mini<\/b>.", "Search → <b>Agentic retrieval<\/b> → <b>Knowledge sources<\/b> → <b>Add knowledge source<\/b>. Masz dwie drogi: <b>Azure blob (Indexed)<\/b> buduje nowy indeks z kontenera (zaznacz managed identity i dodaj vectorizer z text-embedding-3-small), a źródło typu <b>Search index<\/b> używa istniejącego indeksu rag-docs.", "Search → <b>Agentic retrieval<\/b> → <b>Knowledge bases<\/b> → <b>Add knowledge base<\/b> → nazwa → <b>Chat completion model<\/b> → <b>Add model deployment<\/b> → Microsoft Foundry, wdrożenie z poprzedniego punktu, System assigned identity → wybierz źródło wiedzy → <b>Create<\/b>.", "Przetestuj bazę w czacie na stronie bazy wiedzy. Ikona debug pokazuje kroki: planowanie zapytania, wyszukiwanie, synteza odpowiedzi.", "Podłącz do agenta: agent w Foundry → <b>Wiedza<\/b> (Knowledge) → <b>Foundry IQ<\/b> → wybierz usługę Search i bazę wiedzy. Projekt Foundry potrzebuje roli Search Index Data Reader na usłudze Search (krok 7)."], "check": "Baza wiedzy odpowiada w czacie z cytowaniami, a agent z podłączoną wiedzą odpowiada tak samo.", "note": "Tego wariantu nie przeszliśmy w praktyce, bo nasz region nie miał semantic rankera. Opis pochodzi z quickstartu Microsoft (05.08.2026) i strony o łączeniu Foundry IQ z agentem (17.09.2026). Funkcja jest częściowo w wersji preview, więc nazwy w portalu mogą się różnić."}, {"id": "s12", "t": "Koszty: jak nie płacić, gdy nie używasz", "sub": "Zrób ten krok od razu po teście", "where": "Wyszukiwarka: <b>Cost Management<\/b> → <b>Cost analysis<\/b> oraz <b>Budgets<\/b>", "do": ["<b>Najważniejsze:<\/b> usługi AI Search w tierze Basic nie da się zatrzymać ani zapauzować. Płacisz za każdą godzinę, dopóki usługa istnieje, nawet bez jednego zapytania. Zmierzone w grudniu 2026: ok. 2,2 EUR dziennie, czyli ok. 65-70 EUR miesięcznie. Przy kredycie studenckim ok. 90-100 jednostek to ok. 6 tygodni.", "<b>Przerwa w testach: usuń samą usługę Search<\/b>, a zostaw Storage i Foundry. Storage z kilkoma plikami kosztuje grosze, a wdrożenia modeli w trybie Standard płacą tylko za tokeny, więc bez ruchu kosztują 0. Search → <b>Overview<\/b> → <b>Delete<\/b>.", "<b>Powrót do testów:<\/b> utwórz usługę Search od nowa (krok 6), nadaj jej role (krok 7) i uruchom kreator (krok 8). Indeks odbuduje się z plików w Blob w kilka minut, a całość zajmuje ok. 15 minut. Po odtworzeniu sprawdź permissionFilterOption (krok 9) i wskaż nowy indeks w narzędziu agenta (krok 10).", "<b>Alternatywa: tier Free.<\/b> 0 zł, ale: jedna usługa Free na subskrypcję, 50 MB, 3 indeksy, indekser działa do 3-10 minut na przebieg, bez managed identity (połączenia kluczami), a Microsoft może usunąć nieaktywną usługę Free. Na kilka plików ze studiów wystarcza (5 plików to ok. 4 MB). Tier Basic nie da się zmienić na Free, więc to nowa usługa.", "<b>Budżet z alertem:<\/b> Cost Management → <b>Budgets<\/b> → <b>+ Add<\/b> → np. 20 jednostek waluty miesięcznie, alerty na 50% i 90%. Alert tylko powiadamia, nie wyłącza zasobów.", "<b>Sprawdzaj, co kosztuje:<\/b> Cost analysis → <b>Group by: Resource<\/b> lub Service name. Dane pojawiają się z opóźnieniem do ok. doby.", "<b>Tokeny:<\/b> embeddingi naliczają się przy indeksowaniu, a czat przy każdym pytaniu. Każdą serię pytań zaczynaj w nowym czacie playground, bo cała historia jest wysyłana do modelu za każdym razem. Usuń wdrożenia modeli, których nie używasz.", "<b>Koniec projektu:<\/b> Resource groups → <b>rg-rag-demo<\/b> → <b>Delete resource group<\/b> → wpisz nazwę → Delete. To usuwa wszystko naraz i zatrzymuje naliczanie.", "Po wyczerpaniu kredytu albo po 12 miesiącach subskrypcję trzeba przełączyć na pay as you go (masz na to 90 dni), inaczej zostaje wyłączona razem z zasobami."], "check": "W Cost analysis koszt dzienny spada prawie do zera dzień po usunięciu usługi Search."}], "errs": [], "fixes": [], "good": [], "trb": [["RequestDisallowedByAzure", "Region spoza listy dozwolonych dla subskrypcji.", "Policy → Assignments → Allowed resource deployment regions → Allowed locations. Twórz zasoby tylko tam."], ["„You are using 1 of 1” przy Free", "Masz już jedną usługę Free.", "Użyj istniejącej albo usuń ją i odczekaj kilka minut."], ["Nazwa zajęta", "Nazwy Storage i Search są unikalne globalnie.", "Dodaj inicjały i datę."], ["Nie mogę znaleźć API access control albo Identity", "To ustawienia, nie role. W nowym portalu są w Security + networking.", "Wpisz Keys albo Identity w pole Search nad menu usługi Search."], ["Usługa Search nie pojawia się przy wyborze Managed identity", "Tożsamość systemowa usługi jest wyłączona.", "Search → Security + networking → Identity → System assigned: On → Save."], ["Brak roli Storage Blob Data Reader na liście", "Szukasz w IAM innego zasobu.", "Nadaj ją z IAM konta Storage."], ["Indekser Success, ale 0 B wektorów", "Brak skillsetu albo „Storage metadata only”.", "Usuń ręczne obiekty i uruchom kreator Import data → RAG."], ["Search explorer: count 0, choć indeks ma dokumenty, baner „permission-based result filtering”", "Filtr uprawnień odcina fragmenty, do których Twoje konto nie ma uprawnień w Storage.", "Test: Query as Elevated rights. Na stałe: indeks → Edit JSON → permissionFilterOption: disabled → Save."], ["Indekser: 403 do Storage", "Brak roli, opóźnienie propagacji albo Free z managed identity.", "Sprawdź IAM na Storage, odczekaj 10 minut, Run. Na Free użyj klucza."], ["Błąd modelu embeddingowego (401, 403, 404)", "Brak roli Cognitive Services OpenAI User albo zła nazwa wdrożenia.", "Sprawdź rolę na Foundry i nazwę wdrożenia."], ["Narzędzie Azure AI Search wyszarzone w agencie", "Model agenta nie obsługuje tego narzędzia.", "Zmień model agenta na gpt-4.1-mini."], ["Foundry IQ: błąd 400, „Semantic ranker is not available”", "Region usługi Search nie ma semantic rankera.", "Użyj zwykłego narzędzia Azure AI Search (krok 10) albo nowej usługi Search w innym regionie (krok 11)."], ["Agent odpowiada bez cytowań", "Narzędzie nie jest wywoływane albo aktywny jest web search.", "Usuń web search, popraw instrukcje, sprawdź trace."], ["Koszt rośnie, choć nic nie robisz", "Usługa Search Basic nalicza opłatę za każdą godzinę istnienia.", "Usuń usługę Search na czas przerwy (krok 12)."], ["Ciągłe przelogowywanie na inne konto", "Kilka kont w przeglądarce.", "Okno InPrivate albo osobny profil przeglądarki."]], "src": [["Quickstart: Vector search in the Azure portal (Import data, RAG)", "https://learn.microsoft.com/en-us/azure/search/search-get-started-portal-import-vectors", "25.11.2026"], ["Connect to Azure Storage using a managed identity", "https://learn.microsoft.com/en-us/azure/search/search-howto-managed-identities-storage", "17.11.2026"], ["Choose a service tier (Free, Basic)", "https://learn.microsoft.com/en-au/Azure/search/search-sku-tier", "05.08.2026"], ["Service limits in Azure AI Search (limity Free i Basic)", "https://learn.microsoft.com/azure/search/search-limits-quotas-capacity", "24.11.2026"], ["Azure AI Search regions list (semantic ranker, agentic retrieval)", "https://learn.microsoft.com/en-us/azure/search/search-region-support", "26.11.2026"], ["Query-time ACL and RBAC enforcement (filtr uprawnień)", "https://learn.microsoft.com/en-us/azure/search/search-query-access-control-rbac-enforcement", "sprawdzone 19.12.2026"], ["Blob indexer z RBAC (uprawnienia z Blob w indeksie)", "https://learn.microsoft.com/en-us/azure/search/search-blob-indexer-role-based-access", "sprawdzone 19.12.2026"], ["Azure AI Search tool for Foundry agents", "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/ai-search", "17.11.2026"], ["Quickstart: agentic retrieval in the Azure portal (Foundry IQ)", "https://learn.microsoft.com/en-my/Azure/search/get-started-portal-agentic-retrieval", "05.08.2026"], ["Connect a Foundry IQ knowledge base to an agent (preview)", "https://learn.microsoft.com/en-sg/Azure/foundry/agents/how-to/foundry-iq-connect", "17.09.2026"], ["Access tiers for blob data", "https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview", "15.06.2026"], ["Azure Education Hub FAQ (kredyt na 12 miesięcy)", "https://learn.microsoft.com/en-us/azure/education-hub/faq", "31.07.2025"], ["Cennik Azure AI Search", "https://azure.microsoft.com/en-us/pricing/details/search/", "sprawdzony 16.12.2026"]], "group": true};
-const steps=D.steps;
-const K='rag-guide-group-v2';
+const D={"steps": [{"id": "s1", "t": "Sprawdź konto, katalog i dozwolone regiony", "sub": "Ok. 5 minut. Chroni przed błędami regionu i subskrypcji", "where": "portal.azure.com → konto w prawym górnym rogu oraz wyszukiwarka: <b>Policy<\/b>", "do": ["Zaloguj się na <a href=\"https://portal.azure.com\">portal.azure.com<\/a> tym samym kontem, na którym masz Azure for Students.", "Kliknij swoje konto w prawym górnym rogu → <b>Switch directory<\/b> i sprawdź, w którym katalogu jest subskrypcja <b>Azure for Students<\/b>. Pracuj w tym katalogu.", "W wyszukiwarce wpisz <b>Education<\/b>. Zobaczysz dostępny kredyt, datę wygaśnięcia i koszty bieżącego miesiąca. Kredyt może być podany w EUR albo USD, zależnie od konta.", "W wyszukiwarce wpisz <b>Policy<\/b> → <b>Authoring<\/b> → <b>Assignments<\/b> → <b>Allowed resource deployment regions<\/b> → <b>Parameters<\/b>. Zapisz listę <b>Allowed locations<\/b>.", "Wybierz <b>jeden<\/b> region, który jest jednocześnie na liście Allowed locations i (jeśli planujesz Foundry IQ) ma w tabeli Microsoft znaczniki w kolumnach <b>Semantic ranker<\/b> i <b>Agentic retrieval<\/b>. Twórz w nim wszystkie zasoby."], "alert": "<b>Region decyduje, czy później zadziała Foundry IQ.<\/b> Baza wiedzy Foundry IQ (krok 11) wymaga w regionie usługi Search funkcji <b>semantic ranker<\/b> i <b>agentic retrieval<\/b>. Regionu usługi Search nie da się zmienić po jej utworzeniu, a portal pozwala ją utworzyć w regionie bez tych funkcji bez żadnego ostrzeżenia. Komunikat „Semantic ranker is not available in your search service's location” pojawia się dopiero później, w Premium features. Zwykły RAG z kroków 1-10 działa w każdym regionie.<br><br><b>Jak sprawdzić przed utworzeniem zasobów:<\/b><ol><li>Otwórz tabelę Microsoft <a href=\"https://learn.microsoft.com/en-us/azure/search/search-region-support\" target=\"_blank\" rel=\"noopener\">Azure AI Search regions list<\/a> (aktualizacja 26.11.2026) → sekcja <b>Azure Public regions → Europe<\/b>.<\/li><li>Przy regionach z listy Allowed locations sprawdź kolumny <b>Semantic ranker<\/b> i <b>Agentic retrieval<\/b>. Obie muszą mieć znacznik. Kolumna <b>AI enrichment<\/b> nie jest potrzebna dla kroków z tego poradnika.<\/li><li>Wybierz pierwszy region, który spełnia oba warunki.<\/li><\/ol>Stan na 26.11.2026: w Europie oba znaczniki mają m.in. Poland Central, Sweden Central, Germany West Central, West Europe, North Europe, France Central, Italy North, Spain Central, Switzerland North i UK South. <b>Austria East ich nie ma.<\/b> Lista się zmienia, więc sprawdź tabelę w dniu tworzenia zasobów.", "check": "Masz jeden region, który jest na liście Allowed locations, a jeśli planujesz Foundry IQ, ma w tabeli Microsoft semantic ranker i agentic retrieval."}, {"id": "s2", "t": "Utwórz grupę zasobów", "sub": "Wspólne miejsce na wszystkie zasoby RAG", "where": "Wyszukiwarka: <b>Resource groups<\/b> → <b>+&nbsp;Create<\/b>", "set": [["Subscription", "Azure for Students", ""], ["Resource group", "rg-rag-demo", "Jedna grupa na cały test ułatwia sprzątanie"], ["Region", "region z kroku 1", ""]], "do": ["Uzupełnij pola jak w tabeli → <b>Review + create<\/b> → <b>Create<\/b>.", "Opcjonalnie w zakładce <b>Tags<\/b> dodaj np. <code>projekt = rag-demo<\/code>, łatwiej potem filtrować koszty."], "check": "Grupa jest na liście. Grupa zasobów nic nie kosztuje i nie ma planu do wyboru."}, {"id": "s3", "t": "Utwórz konto magazynu (Storage account)", "sub": "Miejsce na dokumenty źródłowe", "where": "Grupa zasobów → <b>+&nbsp;Create<\/b> → wyszukaj <b>Storage account<\/b> → <b>Create<\/b>", "set": [["Storage account name", "np. ragdocs2026xx", "3 do 24 znaków, tylko małe litery i cyfry, unikalna globalnie"], ["Region", "region z kroku 1", ""], ["Primary service", "Azure Blob Storage or Azure Data Lake Storage Gen 2", ""], ["Primary workload", "dowolny", "To tylko podpowiedź ustawień, nie ogranicza konta"], ["Performance", "Standard", ""], ["Redundancy", "LRS", "Najtańsza, wystarczy do testów"], ["Advanced → Hierarchical namespace", "wyłączone", ""], ["Advanced → SFTP", "wyłączone", "Włączone kosztuje 0,30 USD za każdą godzinę"], ["Advanced → Allow storage account key access", "włączone", ""], ["Advanced → Access tier", "Hot", "Dokumenty RAG są czytane często"], ["Networking → Public network access", "Enabled from all networks", "Kreator wymaga publicznego dostępu"], ["Data protection → Enable soft delete for blobs", "włączone, 7 dni", "Potrzebne do śledzenia usunięć w indeksie"], ["Encryption", "Microsoft-managed keys", ""], ["Defender for Storage", "nie włączaj", "To płatny plan"]], "do": ["Przejdź zakładki <b>Basics<\/b>, <b>Advanced<\/b>, <b>Networking<\/b>, <b>Data protection<\/b>, <b>Encryption<\/b> z ustawieniami z tabeli.", "<b>Review + create<\/b> → <b>Create<\/b>. Poczekaj na <b>Deployment succeeded<\/b>."], "check": "Konto ma status Succeeded. W <b>Overview<\/b> widzisz Performance Standard i Replication LRS."}, {"id": "s4", "t": "Dodaj kontener i wgraj pliki", "sub": "Na start 3 do 5 dokumentów", "where": "Storage account → <b>Data storage<\/b> → <b>Containers<\/b>", "do": ["<b>+&nbsp;Container<\/b> → nazwa np. <code>dokumenty<\/code> → poziom dostępu <b>Private<\/b> → <b>Create<\/b>.", "Otwórz kontener → <b>Upload<\/b> → wybierz pliki → <b>Upload<\/b>.", "Działają PDF z warstwą tekstową, DOCX, MD i TXT. Skany bez tekstu wymagają płatnego OCR.", "Nie wgrywaj danych firmowych ani osobowych. Na test wystarczą materiały ze studiów albo publiczne dokumenty."], "check": "W kontenerze widzisz pliki z rozmiarem większym niż 0 B. Dla porównania: 5 plików ze studiów dało indeks ok. 4 MB."}, {"id": "s5", "t": "Utwórz zasób Foundry i wdroż dwa modele", "sub": "Model do wektorów i model czatu dla agenta", "where": "Grupa zasobów → <b>+&nbsp;Create<\/b> → <b>Microsoft Foundry<\/b> → <b>Create<\/b>, potem <a href=\"https://ai.azure.com\">ai.azure.com<\/a>", "set": [["Name", "np. foundry-rag-xx", ""], ["Region", "region z kroku 1", ""], ["Default project name", "np. rag-projekt", ""], ["Agent service / Storage / Cosmos DB", "zostaw domyślne", "Cosmos DB jest tylko dla „standard agent setup”"], ["Inbound networking", "All networks", ""], ["Identity", "System assigned: On", ""]], "do": ["Utwórz zasób → <b>Review + create<\/b> → <b>Create<\/b>.", "Na <a href=\"https://ai.azure.com\">ai.azure.com<\/a> → projekt → <b>Models<\/b> → <b>text-embedding-3-small<\/b> → <b>Deploy<\/b> → typ <b>Standard<\/b> lub <b>Global Standard<\/b>. Zapisz nazwę wdrożenia.", "Wdroż model czatu <b>gpt-4.1-mini<\/b>. Sprawdzone 19.12.2026: z nim narzędzie Azure AI Search w agencie działa. Przy gpt-5-mini narzędzie było wyszarzone z komunikatem, że nie działa z wybranym modelem. Do Foundry IQ (krok 11) portal wymienia gpt-4o, gpt-4o-mini, gpt-5, gpt-5-mini i gpt-5-nano, więc dla tej ścieżki wdroż dodatkowo np. gpt-4o-mini.", "Jeśli wdrożenie odmawia z powodu limitu, zmniejsz limit tokenów na minutę albo wybierz inny typ wdrożenia."], "check": "W <b>Models → Deployments<\/b> masz wdrożenie embeddingowe i wdrożenie czatu ze statusem Succeeded."}, {"id": "s6", "t": "Utwórz usługę Azure AI Search", "sub": "Przechowuje fragmenty tekstu i wektory", "where": "Grupa zasobów → <b>+&nbsp;Create<\/b> → <b>Foundry IQ (Azure AI Search)<\/b> → <b>Create<\/b>", "set": [["Service name", "np. search-rag-xx", "Małe litery, cyfry, myślniki, unikalna globalnie"], ["Location", "region z kroku 1", "Regionu nie da się później zmienić. Od niego zależy, czy zadziała Foundry IQ (krok 1). Portal nie ostrzega przy tworzeniu"], ["Pricing tier", {"B": "Basic (Change Pricing Tier → Basic)", "A": "Free (Change Pricing Tier → Free)"}, {"B": "Wymagany do managed identity i Foundry IQ. Ok. 2,2 EUR za każdy dzień istnienia", "A": "Bez opłat. Jedna usługa Free na subskrypcję, 50 MB"}], ["Scale", "bez zmian", "Basic: 1 replika, 1 partycja"], ["Networking", "Public", "Wymagane przez kreator"]], "do": ["Kliknij <b>Change Pricing Tier<\/b> i wybierz tier przed utworzeniem. Domyślnie podpowiada się droższy Standard.", "Nie wybieraj Serverless: to wersja preview.", "<b>Review + create<\/b> → <b>Create<\/b>."], "check": "Usługa ma status Running, a w <b>Overview<\/b> widzisz poprawny Pricing tier."}, {"id": "s7", "v": "B", "t": "Włącz tożsamość i nadaj role", "sub": "Połączenia bez kluczy, przez managed identity", "where": "Najpierw dwa <b>ustawienia<\/b> w menu usługi Search. Potem <b>role<\/b> w Access control (IAM) trzech zasobów", "set": [["USTAWIENIE, nie rola: Search → Security + networking → Keys", "API access control: Both → Save", "Nie szukaj tego w IAM. Keys i Identity są w grupie Security + networking, nie w Settings. Najprościej wpisz Keys w pole Search nad menu usługi"], ["USTAWIENIE, nie rola: Search → Security + networking → Identity", "Zakładka System assigned: Status On → Save", "Bez tego usługa Search nie pojawi się na liście tożsamości przy rolach"]], "roles": [["Storage account", "Storage Blob Data Reader", "Managed identity", "typ Search service → usługa Search"], ["Zasób Foundry", "Cognitive Services OpenAI User", "Managed identity", "typ Search service → usługa Search"], ["Usługa Search", "Search Service Contributor", "User, group, or service principal", "Twoje konto (imię lub mail)"], ["Usługa Search", "Search Index Data Contributor", "User, group, or service principal", "Twoje konto"], ["Usługa Search", "Search Index Data Reader", "User, group, or service principal", "Twoje konto"], ["Usługa Search", "Search Index Data Reader (drugie przypisanie)", "Managed identity", "projekt Foundry, np. rag-projekt. Jeśli nie ma takiego typu: All system-assigned managed identities i wyszukaj po nazwie"]], "do": ["Rolę nadajesz zawsze tak samo: zasób → <b>Access control (IAM)<\/b> → <b>+&nbsp;Add<\/b> → <b>Add role assignment<\/b> → wpisz nazwę roli w pole wyszukiwania na zakładce <b>Job function roles<\/b> → zaznacz → <b>Next<\/b> → <b>Assign access to<\/b> według tabeli → <b>+&nbsp;Select members<\/b> → wybierz → <b>Select<\/b> → <b>Review + assign<\/b>.", "Każda rola to osobne przypisanie. Role Search mogą być opisane jako „Azure Cognitive Search” (stara nazwa usługi).", "Storage Blob Data Reader nadawaj z IAM <b>konta Storage<\/b>. W IAM innego zasobu portal może tej roli nie pokazać.", "Odczekaj 5 do 10 minut. Uprawnienia propagują się z opóźnieniem."], "check": "Storage → <b>Access control (IAM)<\/b> → <b>Role assignments<\/b>: widać usługę Search z rolą Storage Blob Data Reader."}, {"id": "s7a", "v": "A", "t": "Przygotuj klucze zamiast ról", "sub": "Połączenia kluczami API", "where": "Search → <b>Security + networking → Keys<\/b>, zasób Foundry → <b>Keys and Endpoint<\/b>", "do": ["W Search sprawdź, że <b>API access control<\/b> to <b>API keys<\/b> albo <b>Both<\/b>.", "Klucza Storage nie kopiujesz: kreator zbuduje połączenie kluczem konta, jeśli odznaczysz managed identity.", "Klucze traktuj jak hasła. Nie wklejaj ich do kodu ani do repozytorium."], "check": "Wiesz, gdzie są klucze Search i endpoint Foundry."}, {"id": "s8", "t": "Uruchom kreator Import data → RAG", "sub": "Kreator tworzy wszystkie obiekty indeksu", "where": "Search → <b>Overview<\/b> → <b>Import data<\/b>", "set": [["Źródło", "Azure Blob Storage", ""], ["Scenariusz", "RAG", "Kafelek RAG, nie Keyword search"], ["Storage account, container", "z kroków 3 i 4", ""], ["Enable deletion tracking", "zaznacz", "Wymaga soft delete z kroku 3"], ["Authenticate using managed identity", {"B": "zaznacz, System-assigned", "A": "odznacz (połączenie kluczem)"}, ""], ["Document-level access / uprawnienia (jeśli kreator pokazuje)", "nie zaznaczaj", "Z włączonym filtrem uprawnień wyszukiwanie zwraca 0 wyników (krok 9)"], ["Vectorize text → Kind", "Microsoft Foundry", "Zasób z kroku 5"], ["Model deployment", "text-embedding-3-small", ""], ["Authentication type", {"B": "System assigned identity", "A": "API key"}, ""], ["Vectorize images", "pomiń", "OCR jest płatny"], ["Semantic ranker", "zaznacz, jeśli dostępny", "W regionie bez semantic rankera opcja jest niedostępna. To nie blokuje kroków 9 i 10"], ["Schedule", "Once", ""], ["Objects name prefix", "np. rag-docs", ""]], "do": ["Przejdź kreator z ustawieniami z tabeli. Przy embeddingach potwierdź naliczanie opłat.", "Na końcu <b>Create<\/b>. Kreator tworzy data source, skillset (podział na fragmenty i embeddingi), index z polem wektorowym i indexer.", "Nie twórz indeksu ręcznie."], "check": "Pojawia się komunikat o utworzeniu obiektów i indekser rusza sam."}, {"id": "s9", "t": "Sprawdź indeks w Search explorer", "sub": "Test wyszukiwania przed podłączeniem agenta", "where": "Search → <b>Search management<\/b> → <b>Indexers<\/b>, potem <b>Indexes<\/b>", "do": ["<b>Indexers<\/b> → indekser → status <b>Success<\/b>, 0 błędów.", "<b>Indexes<\/b> → indeks: <b>Documents<\/b> to liczba fragmentów (więcej niż plików), a <b>Vector index quota usage<\/b> jest większe od 0. Przykład: 5 plików dało 157 fragmentów i ok. 950 KB wektorów.", "Otwórz indeks → <b>Search explorer<\/b> → <b>View → JSON view<\/b> → wklej zapytanie z ramki, podmień pytanie → <b>Search<\/b>.", "Jeśli nad edytorem jest baner „This index uses permission-based result filtering” i <b>Query as: Signed-in user<\/b>, a wynik to <code>\"@odata.count\": 0<\/code>, filtr uprawnień odcina wszystkie fragmenty. Do testu przełącz Query as na <b>Elevated rights<\/b>. Na stałe wyłącz filtr: indeks → <b>Edit JSON<\/b> → <code>\"permissionFilterOption\": \"enabled\"<\/code> zmień na <code>\"disabled\"<\/code> → <b>Save<\/b>. Bez tego agent w kroku 10 też dostanie 0 wyników."], "code": "{\n  \"search\": \"Twoje pytanie o treść dokumentu\",\n  \"count\": true,\n  \"vectorQueries\": [\n    { \"kind\": \"text\", \"text\": \"Twoje pytanie o treść dokumentu\", \"fields\": \"text_vector\" }\n  ],\n  \"select\": \"chunk_id,title,chunk\"\n}", "codel": "Zapytanie JSON", "check": "Przy <b>Query as: Signed-in user<\/b> widzisz fragmenty tekstu (pole chunk) z tytułem pliku."}, {"id": "s10", "t": "Podłącz indeks do agenta w Foundry", "sub": "Agent odpowiada z Twoich plików. Sprawdzone 19.12.2026", "where": "<a href=\"https://ai.azure.com\">ai.azure.com<\/a> → Twój projekt → <b>Agents<\/b>", "do": ["Projekt → <b>Connected resources<\/b> (w ustawieniach projektu) → <b>Add connection<\/b> → <b>Azure AI Search<\/b> → wybierz usługę → uwierzytelnianie: {AUTH} → <b>Add connection<\/b>. Jeśli połączenie powstanie przy dodawaniu narzędzia, ten punkt możesz pominąć.", "<b>Agents<\/b> → <b>Create agent<\/b> → model <b>gpt-4.1-mini<\/b> z kroku 5.", "Wklej instrukcje z ramki poniżej.", "Narzędzie dodajesz w sekcji <b>Narzędzia<\/b> (Tools) → <b>Dodaj<\/b> → zakładka <b>Skonfigurowano<\/b> → <b>Azure AI Search<\/b> → wybierz połączenie i indeks → zapisz. Sekcja <b>Wiedza<\/b> (Knowledge) prowadzi tylko do Foundry IQ (krok 11).", "Formularz nie pozwala wybrać typu zapytania. W YAML agenta jest <code>query_type: simple<\/code> i <code>top_k: 5<\/code>, a w playgroundzie nie da się tego zmienić. Do testu to wystarcza, cytaty działają.", "Usuń z narzędzi agenta <b>web search<\/b>, jeśli jest dodany. Inaczej agent może odpowiadać z internetu zamiast z Twoich plików.", "W playgroundzie zadaj 3 pytania: dwa z treści plików i jedno spoza nich. Sprawdź cytowania i czy agent odmawia przy pytaniu spoza źródeł. Każdą serię pytań zaczynaj w nowym czacie, bo długa historia zwiększa zużycie tokenów."], "code": "Odpowiadasz wyłącznie na podstawie wyników z narzędzia Azure AI Search.\nZawsze podawaj cytowania do źródeł.\nJeśli w źródłach nie ma odpowiedzi, napisz wprost, że w źródłach nie ma tej informacji. Nie zgaduj.\nOdpowiadaj po polsku, zwięźle.", "codel": "Instrukcje dla agenta", "check": "Odpowiedzi z dokumentów mają cytowania, a na pytanie spoza dokumentów agent mówi, że nie ma informacji."}, {"id": "s11", "v": "B", "opt": true, "t": "Podłącz bazę wiedzy Foundry IQ", "sub": "Agentic retrieval. Wymaga regionu z semantic rankerem", "where": "Search → <b>Agentic retrieval<\/b>, potem agent w Foundry → <b>Wiedza<\/b>", "do": ["<b>Warunki:<\/b> usługa Search w tierze Basic lub wyższym, w regionie z agentic retrieval i semantic ranker (krok 1). Jeśli Twoja usługa jest w regionie bez nich (np. Austria East), musisz utworzyć nową usługę Search w innym dozwolonym regionie i powtórzyć kroki 7 i 8 dla niej.", "Włącz semantic ranker: Search → <b>Settings → Premium features<\/b> → <b>Semantic ranker<\/b> → plan <b>Free<\/b> (1000 zapytań miesięcznie) → <b>Select plan<\/b>. W regionie bez tej funkcji portal pokaże „Semantic ranker is not available in your search service's location”.", "Dodatkowa rola: zasób Foundry → IAM → <b>Cognitive Services User<\/b> dla tożsamości usługi Search (Managed identity). Bez niej baza wiedzy nie wywoła modelu, który planuje zapytania.", "W Foundry wdroż model czatu obsługiwany przez bazę wiedzy, np. <b>gpt-4o-mini<\/b> albo <b>gpt-5-mini<\/b>.", "Search → <b>Agentic retrieval<\/b> → <b>Knowledge sources<\/b> → <b>Add knowledge source<\/b>. Masz dwie drogi: <b>Azure blob (Indexed)<\/b> buduje nowy indeks z kontenera (zaznacz managed identity i dodaj vectorizer z text-embedding-3-small), a źródło typu <b>Search index<\/b> używa istniejącego indeksu rag-docs.", "Search → <b>Agentic retrieval<\/b> → <b>Knowledge bases<\/b> → <b>Add knowledge base<\/b> → nazwa → <b>Chat completion model<\/b> → <b>Add model deployment<\/b> → Microsoft Foundry, wdrożenie z poprzedniego punktu, System assigned identity → wybierz źródło wiedzy → <b>Create<\/b>.", "Przetestuj bazę w czacie na stronie bazy wiedzy. Ikona debug pokazuje kroki: planowanie zapytania, wyszukiwanie, synteza odpowiedzi.", "Podłącz do agenta: agent w Foundry → <b>Wiedza<\/b> (Knowledge) → <b>Foundry IQ<\/b> → wybierz usługę Search i bazę wiedzy. Projekt Foundry potrzebuje roli Search Index Data Reader na usłudze Search (krok 7)."], "check": "Baza wiedzy odpowiada w czacie z cytowaniami, a agent z podłączoną wiedzą odpowiada tak samo.", "note": "Tego wariantu nie przeszliśmy w praktyce, bo nasz region nie miał semantic rankera. Opis pochodzi z quickstartu Microsoft (05.08.2026) i strony o łączeniu Foundry IQ z agentem (17.09.2026). Funkcja jest częściowo w wersji preview, więc nazwy w portalu mogą się różnić."}, {"id": "s12", "t": "Ogranicz koszty po teście", "sub": "Co usunąć na przerwę, a co na koniec", "where": "Wyszukiwarka: <b>Cost Management<\/b> → <b>Cost analysis<\/b> oraz <b>Budgets<\/b>", "do": ["<b>Najważniejsze:<\/b> usługi AI Search w tierze Basic nie da się zatrzymać ani zapauzować. Płacisz za każdą godzinę, dopóki usługa istnieje, nawet bez jednego zapytania. Zmierzone w grudniu 2026: ok. 2,2 EUR dziennie, czyli ok. 65-70 EUR miesięcznie. Przy kredycie studenckim ok. 90-100 jednostek to ok. 6 tygodni.", "<b>Przerwa w testach: usuń samą usługę Search<\/b>, a zostaw Storage i Foundry. Storage z kilkoma plikami kosztuje grosze, a wdrożenia modeli w trybie Standard płacą tylko za tokeny, więc bez ruchu kosztują 0. Search → <b>Overview<\/b> → <b>Delete<\/b>.", "<b>Powrót do testów:<\/b> utwórz usługę Search od nowa (krok 6), nadaj jej role (krok 7) i uruchom kreator (krok 8). Indeks odbuduje się z plików w Blob w kilka minut, a całość zajmuje ok. 15 minut. Po odtworzeniu sprawdź permissionFilterOption (krok 9) i wskaż nowy indeks w narzędziu agenta (krok 10).", "<b>Alternatywa: tier Free.<\/b> Bez opłat, ale: jedna usługa Free na subskrypcję, 50 MB, 3 indeksy, indekser działa do 3-10 minut na przebieg, bez managed identity (połączenia kluczami), a Microsoft może usunąć nieaktywną usługę Free. Na kilka plików ze studiów wystarcza (5 plików to ok. 4 MB). Tier Basic nie da się zmienić na Free, więc to nowa usługa.", "<b>Budżet z alertem:<\/b> Cost Management → <b>Budgets<\/b> → <b>+&nbsp;Add<\/b> → np. 20 jednostek waluty miesięcznie, alerty na 50% i 90%. Alert tylko powiadamia, nie wyłącza zasobów.", "<b>Sprawdzaj, co kosztuje:<\/b> Cost analysis → <b>Group by: Resource<\/b> lub Service name. Dane pojawiają się z opóźnieniem do ok. doby.", "<b>Tokeny:<\/b> embeddingi naliczają się przy indeksowaniu, a czat przy każdym pytaniu. Każdą serię pytań zaczynaj w nowym czacie playground, bo cała historia jest wysyłana do modelu za każdym razem. Usuń wdrożenia modeli, których nie używasz.", "<b>Koniec projektu:<\/b> Resource groups → <b>rg-rag-demo<\/b> → <b>Delete resource group<\/b> → wpisz nazwę → Delete. To usuwa wszystko naraz i zatrzymuje naliczanie.", "Po wyczerpaniu kredytu albo po 12 miesiącach subskrypcję trzeba przełączyć na pay as you go (masz na to 90 dni), inaczej zostaje wyłączona razem z zasobami."], "check": "W Cost analysis koszt dzienny spada prawie do zera dzień po usunięciu usługi Search."}], "errs": [], "fixes": [], "good": [], "trb": [["RequestDisallowedByAzure", "Region spoza listy dozwolonych dla subskrypcji.", "Policy → Assignments → Allowed resource deployment regions → Allowed locations. Twórz zasoby tylko tam."], ["„You are using 1 of 1” przy Free", "Masz już jedną usługę Free.", "Użyj istniejącej albo usuń ją i odczekaj kilka minut."], ["Nazwa zajęta", "Nazwy Storage i Search są unikalne globalnie.", "Dodaj inicjały i datę."], ["Nie mogę znaleźć API access control albo Identity", "To ustawienia, nie role. W nowym portalu są w Security + networking.", "Wpisz Keys albo Identity w pole Search nad menu usługi Search."], ["Usługa Search nie pojawia się przy wyborze Managed identity", "Tożsamość systemowa usługi jest wyłączona.", "Search → Security + networking → Identity → System assigned: On → Save."], ["Brak roli Storage Blob Data Reader na liście", "Szukasz w IAM innego zasobu.", "Nadaj ją z IAM konta Storage."], ["Indekser Success, ale 0 B wektorów", "Brak skillsetu albo „Storage metadata only”.", "Usuń ręczne obiekty i uruchom kreator Import data → RAG."], ["Search explorer: count 0, choć indeks ma dokumenty, baner „permission-based result filtering”", "Filtr uprawnień odcina fragmenty, do których Twoje konto nie ma uprawnień w Storage.", "Test: Query as Elevated rights. Na stałe: indeks → Edit JSON → permissionFilterOption: disabled → Save."], ["Indekser: 403 do Storage", "Brak roli, opóźnienie propagacji albo Free z managed identity.", "Sprawdź IAM na Storage, odczekaj 10 minut, Run. Na Free użyj klucza."], ["Błąd modelu embeddingowego (401, 403, 404)", "Brak roli Cognitive Services OpenAI User albo zła nazwa wdrożenia.", "Sprawdź rolę na Foundry i nazwę wdrożenia."], ["Narzędzie Azure AI Search wyszarzone w agencie", "Model agenta nie obsługuje tego narzędzia.", "Zmień model agenta na gpt-4.1-mini."], ["Foundry IQ: błąd 400, „Semantic ranker is not available”", "Region usługi Search nie ma semantic rankera.", "Użyj zwykłego narzędzia Azure AI Search (krok 10) albo nowej usługi Search w innym regionie (krok 11)."], ["Agent odpowiada bez cytowań", "Narzędzie nie jest wywoływane albo aktywny jest web search.", "Usuń web search, popraw instrukcje, sprawdź trace."], ["Koszt rośnie, choć nic nie robisz", "Usługa Search Basic nalicza opłatę za każdą godzinę istnienia.", "Usuń usługę Search na czas przerwy (krok 12)."], ["Ciągłe przelogowywanie na inne konto", "Kilka kont w przeglądarce.", "Okno prywatne (incognito, InPrivate) albo osobny profil przeglądarki."]], "src": [["Quickstart: Vector search in the Azure portal (Import data, RAG)", "https://learn.microsoft.com/en-us/azure/search/search-get-started-portal-import-vectors", "25.11.2026"], ["Connect to Azure Storage using a managed identity", "https://learn.microsoft.com/en-us/azure/search/search-howto-managed-identities-storage", "17.11.2026"], ["Choose a service tier (Free, Basic)", "https://learn.microsoft.com/en-au/Azure/search/search-sku-tier", "05.08.2026"], ["Service limits in Azure AI Search (limity Free i Basic)", "https://learn.microsoft.com/azure/search/search-limits-quotas-capacity", "24.11.2026"], ["Azure AI Search regions list (semantic ranker, agentic retrieval)", "https://learn.microsoft.com/en-us/azure/search/search-region-support", "26.11.2026"], ["Query-time ACL and RBAC enforcement (filtr uprawnień)", "https://learn.microsoft.com/en-us/azure/search/search-query-access-control-rbac-enforcement", "sprawdzone 19.12.2026"], ["Blob indexer z RBAC (uprawnienia z Blob w indeksie)", "https://learn.microsoft.com/en-us/azure/search/search-blob-indexer-role-based-access", "sprawdzone 19.12.2026"], ["Azure AI Search tool for Foundry agents", "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/ai-search", "17.11.2026"], ["Quickstart: agentic retrieval in the Azure portal (Foundry IQ)", "https://learn.microsoft.com/en-my/Azure/search/get-started-portal-agentic-retrieval", "05.08.2026"], ["Connect a Foundry IQ knowledge base to an agent (preview)", "https://learn.microsoft.com/en-sg/Azure/foundry/agents/how-to/foundry-iq-connect", "17.09.2026"], ["Access tiers for blob data", "https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview", "15.06.2026"], ["Azure Education Hub FAQ (kredyt na 12 miesięcy)", "https://learn.microsoft.com/en-us/azure/education-hub/faq", "31.07.2025"], ["Cennik Azure AI Search", "https://azure.microsoft.com/en-us/pricing/details/search/", "sprawdzony 16.12.2026"]], "group": true};
+const steps=D.steps,K='rag-guide-group-v2',root=document.documentElement;
 let st={v:'B',d:{}};
 try{st=Object.assign(st,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pick=x=>x&&typeof x==='object'&&!Array.isArray(x)?x[st.v]:x;
 const vis=()=>steps.filter(s=>!s.v||s.v===st.v);
 const fill=t=>t.replace('{AUTH}',st.v==='B'?'<b>Microsoft Entra ID</b> (tożsamość projektu z rolą Search Index Data Reader)':'<b>API key</b> (klucz z Search → Security + networking → Keys)');
@@ -315,33 +425,98 @@ const NAMES={B:'Basic',A:'Free'};
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const ic=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const call=(cls,icon,html)=>`<div class="call ${cls}"><span class="ico">${ic(icon)}</span><div>${html}</div></div>`;
-const num=(s,i)=>st.d[s.id]?ic('check')+`<span class="sr">Krok ${i+1}, zrobione</span>`:String(i+1);
+const num=(s,i)=>st.d[s.id]?ic('check')+`<span class="sr">Krok ${i+1}, zrobiony</span>`:String(i+1);
+const nextOf=(vs,from)=>vs.find((s,j)=>j>from&&!st.d[s.id]);
+const btnTxt=(s,vs)=>st.d[s.id]?'Zrobione':(vs.findIndex(x=>x.id===s.id)<vs.length-1?'Zrobione, przejdź dalej':'Oznacz jako zrobione');
 const label=t=>{const h=[...t.rows[0].cells].map(c=>c.textContent);for(const r of t.tBodies[0]?.rows||[])[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||'')};
-function render(){
- const vs=vis(),open=new Set([...document.querySelectorAll('.step[open]')].map(e=>e.id));
- document.getElementById('vB').setAttribute('aria-pressed',st.v==='B');
- document.getElementById('vA').setAttribute('aria-pressed',st.v==='A');
- document.getElementById('route').innerHTML=vs.map((s,i)=>`<li class="${st.d[s.id]?'done':''} ${s.opt?'opt':''}"><span class="dot">${num(s,i)}</span><a href="#${s.id}">${s.t}<span>${s.sub}</span></a></li>`).join('');
- document.getElementById('steps').innerHTML=vs.map((s,i)=>`<details class="step ${s.opt?'opt':''}" id="${s.id}" data-done="${!!st.d[s.id]}" ${open.has(s.id)?'open':''}><summary><span class="dot">${num(s,i)}</span><h3>${s.t}${s.v?`<span class="tag">${NAMES[s.v]}</span>`:''}${s.opt?'<span class="tag">opcja</span>':''}<small>${s.sub}</small></h3><span class="chev">${ic('chev')}</span></summary><div class="sb">
+/* „→” z danych zamieniamy na ikonę SVG wyśrodkowaną na osi tekstu */
+const ARW='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.75 8h10.5M9.25 4l4 4-4 4"/></svg>';
+function arrows(el){
+ if(!el)return;
+ const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.includes('→')&&!n.parentElement.closest('pre,.sr,script,style')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
+ const ns=[];while(w.nextNode())ns.push(w.currentNode);
+ for(const n of ns){
+  const f=document.createDocumentFragment(),parts=n.nodeValue.split('→');
+  parts.forEach((p,i)=>{
+   let tail=null;
+   if(i<parts.length-1){const m=p.match(/(\S+)\s*$/);if(m){tail=m[1];p=p.slice(0,m.index)}else p=p.replace(/\s+$/,'')}
+   if(i>0)p=' '+p.replace(/^\s+/,'');
+   if(p.trim()||(p&&i>0))f.append(p);
+   if(i<parts.length-1){const a=document.createElement('span');a.className='arr';a.innerHTML=ARW+'<span class="sr">→</span>';
+    if(tail){const w=document.createElement('span');w.className='nw';w.append(tail+'\u00a0',a);f.append(w)}else{f.append(' ',a)}}
+  });
+  n.replaceWith(f);
+ }
+}
+function stepHTML(s,i,vs){return `<details class="step ${s.opt?'opt':''}" id="${s.id}" data-done="${!!st.d[s.id]}"><summary><span class="dot">${num(s,i)}</span><span class="sh"><h3>${s.t}</h3><small>${s.sub}</small>${s.v||s.opt?`<span class="tags">${s.v?`<span class="tag">${NAMES[s.v]}</span>`:''}${s.opt?'<span class="tag">Opcja</span>':''}</span>`:''}</span><span class="chev">${ic('chev')}</span></summary><div class="sb">
  ${call('where','pin','<b>Gdzie:</b> '+s.where)}
  ${s.alert?call('note','alert',s.alert):''}
- ${s.set?`<div class="scroll"><table class="stack"><thead><tr><th>Pole</th><th>Wartość</th><th>Dlaczego</th></tr></thead><tbody>${s.set.map(r=>`<tr><td>${r[0]}</td><td><b>${pick(r[1])}</b></td><td>${pick(r[2])||''}</td></tr>`).join('')}</tbody></table></div>`:''}
- ${s.roles?`<div class="tt">Role: kto dostaje co</div><div class="scroll"><table class="stack"><thead><tr><th>Zasób (IAM)</th><th>Rola</th><th>Assign access to</th><th>Kogo wybrać</th></tr></thead><tbody>${s.roles.map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table></div>`:''}
+ ${s.set?`<div class="tbl"><table class="stack kv"><thead><tr><th>Pole</th><th>Wartość</th><th>Dlaczego</th></tr></thead><tbody>${s.set.map(r=>`<tr><td>${r[0]}</td><td><b>${pick(r[1])}</b></td><td>${pick(r[2])||''}</td></tr>`).join('')}</tbody></table></div>`:''}
+ ${s.roles?`<div class="tt">Role: kto dostaje co</div><div class="tbl"><table class="stack"><thead><tr><th>Zasób (IAM)</th><th>Rola</th><th>Assign access to</th><th>Kogo wybrać</th></tr></thead><tbody>${s.roles.map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table></div>`:''}
  <ol class="todo">${s.do.map(d=>`<li><div>${fill(d)}</div></li>`).join('')}</ol>
- ${s.code?`<div class="codebox"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><button class="copy" type="button" data-c="${s.id}">${ic('copy')}<span>Kopiuj</span></button></div><pre id="c-${s.id}">${esc(s.code)}</pre></div>`:''}
+ ${s.code?`<div class="codebox"><div class="bar"><span class="lang">${s.codel||'Kod'}</span><button class="copy" type="button" data-c="${s.id}"><svg class="ic cp" aria-hidden="true"><use href="#i-copy"/></svg><svg class="ic ok" aria-hidden="true"><use href="#i-check"/></svg><span>Kopiuj</span></button></div><pre id="c-${s.id}">${esc(s.code)}</pre></div>`:''}
  ${s.note?call('note','alert','<b>Uwaga:</b> '+s.note):''}
  ${call('chk','check','<b>Sprawdź:</b> '+s.check)}
  ${s.rec?call('rec','rec','<b>Z nagrania i wdrożenia:</b> '+s.rec):''}
- <button class="done-btn" type="button" data-s="${s.id}">${ic('check')}<span>${st.d[s.id]?'Zrobione':'Oznacz jako zrobione'}</span></button>
- </div></details>`).join('');
- document.querySelectorAll('#steps .stack').forEach(label);
- const n=vs.filter(s=>st.d[s.id]).length,p=Math.round(100*n/vs.length);
- document.getElementById('pc').textContent=`${n} z ${vs.length} kroków`;
- document.getElementById('pct').textContent=p+'%';
- document.getElementById('ringPr').style.setProperty('stroke-dashoffset',String(138.23*(1-n/vs.length)));
- document.getElementById('npb').style.setProperty('width',p+'%');
- document.getElementById('npc').textContent=`${n}/${vs.length}`;
- document.getElementById('mSteps').textContent=`${vs.length} kroków`;
+ <div class="sfoot"><button class="done-btn" type="button" data-s="${s.id}" aria-pressed="${!!st.d[s.id]}">${ic('check')}<span>${btnTxt(s,vs)}</span></button></div>
+ </div></details>`}
+function render(){
+ const vs=vis(),open=new Set($$('.step[open]').map(e=>e.id));
+ $('#vB').setAttribute('aria-pressed',st.v==='B');
+ $('#vA').setAttribute('aria-pressed',st.v==='A');
+ $('#route').innerHTML=vs.map((s,i)=>`<li data-step="${s.id}" class="${s.opt?'opt':''}"><span class="dot">${num(s,i)}</span><a href="#${s.id}">${s.t}<span class="rs">${s.sub}</span></a></li>`).join('');
+ $('#rail').innerHTML=vs.map((s,i)=>`<li data-step="${s.id}" class="${s.opt?'opt':''}"><a href="#${s.id}"><span class="dot">${num(s,i)}</span><span>${s.t}</span></a></li>`).join('');
+ $('#steps').innerHTML=vs.map((s,i)=>stepHTML(s,i,vs)).join('');
+ open.forEach(id=>{const e=document.getElementById(id);if(e)e.open=true});
+ $$('#steps .stack').forEach(label);
+ ['#route','#rail','#steps'].forEach(q=>arrows($(q)));
+ refresh();
+}
+/* aktualizacja w miejscu, bez przebudowy listy: nic nie skacze */
+function refresh(){
+ const vs=vis(),tot=vs.length,n=vs.filter(s=>st.d[s.id]).length,nx=vs.find(s=>!st.d[s.id]);
+ vs.forEach((s,i)=>{
+  const d=!!st.d[s.id];
+  $$(`li[data-step="${s.id}"]`).forEach(li=>{
+   if(li.classList.contains('done')!==d){li.classList.toggle('done',d);li.querySelector('.dot').innerHTML=num(s,i)}
+   li.classList.toggle('next',!!nx&&nx.id===s.id);
+  });
+  const el=document.getElementById(s.id);if(!el)return;
+  if(el.dataset.done!==String(d)){el.dataset.done=String(d);el.querySelector('summary .dot').innerHTML=num(s,i)}
+  el.classList.toggle('next',!!nx&&nx.id===s.id);
+  const b=el.querySelector('.done-btn');b.setAttribute('aria-pressed',String(d));b.querySelector('span').textContent=btnTxt(s,vs);
+  if(d)b.title='Kliknij, żeby cofnąć oznaczenie';else b.removeAttribute('title');
+ });
+ const p=n/tot;
+ $$('.js-pct').forEach(e=>e.textContent=Math.round(100*p)+'%');
+ $$('.js-ring').forEach(e=>e.style.setProperty('stroke-dashoffset',String(138.23*(1-p))));
+ $$('.js-pc').forEach(e=>e.textContent=n===tot?'Ukończono wszystkie kroki':`Ukończono ${n} z ${tot} kroków`);
+ $$('.js-pc2').forEach(e=>e.textContent=n===tot?'wszystkie kroki':`${n} z ${tot} kroków`);
+ const nl=$('#nextLink');
+ if(nx){const k=vs.indexOf(nx)+1;nl.href='#'+nx.id;nl.innerHTML=`${n?'Następny':'Zacznij od'}: <b>${k}. ${nx.t}</b>`;arrows(nl)}
+ else{nl.href='#kroki';nl.textContent='Wszystko gotowe. Usuń zasoby, gdy skończysz testy.'}
+ $('#nav').style.setProperty('--p',String(p));
+ $('#npc').textContent=n;$('#npt').textContent=tot;
+ $('#mSteps').textContent=`${tot} kroków`;
+}
+const navOff=()=>$('#nav').offsetHeight+12;
+function toggleDone(id,kbd){
+ const done=!st.d[id];st.d[id]=done;save();
+ const vs=vis(),i=vs.findIndex(s=>s.id===id),el=document.getElementById(id),nx=done?nextOf(vs,i):null,ne=nx&&document.getElementById(nx.id);
+ const n=vs.filter(s=>st.d[s.id]).length;
+ $('#live').textContent=done?`Krok ${i+1} zrobiony. Ukończono ${n} z ${vs.length}.`+(nx?` Otwarto krok ${vs.indexOf(nx)+1}.`:''):`Cofnięto oznaczenie kroku ${i+1}.`;
+ if(!done){refresh();return}
+ const apply=()=>{
+  root.classList.add('nomo');
+  refresh();
+  el.open=false;
+  if(ne)ne.open=true;
+  scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-navOff()));
+  const dot=el.querySelector('summary .dot');dot.classList.remove('pop');void dot.offsetWidth;dot.classList.add('pop');
+ };
+ const end=()=>{requestAnimationFrame(()=>root.classList.remove('nomo'));(ne||el).querySelector('summary').focus({preventScroll:true})};
+ if(!kbd&&!RM()&&document.startViewTransition){const t=document.startViewTransition(apply);t.finished.then(end,end)}
+ else{apply();end()}
 }
 const put=(id,html)=>{const el=document.getElementById(id);if(el)el.innerHTML=html};
 put('errs',D.errs.map(e=>`<tr><td><b>${e[0]}</b></td><td>${e[1]}</td><td>${e[2]}</td><td><span class="conf">${e[3]}</span></td></tr>`).join(''));
@@ -349,22 +524,45 @@ put('fixes',D.fixes.map(e=>`<tr><td><b>${e[0]}</b></td><td>${e[1]}</td><td>${e[2
 put('good',D.good.map(g=>`<li>${g}</li>`).join(''));
 put('trb',D.trb.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join(''));
 put('src',D.src.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a> (${s[2]})</li>`).join(''));
-document.querySelectorAll('section .stack').forEach(label);
-document.getElementById('vB').addEventListener('click',()=>{st.v='B';save();render()});
-document.getElementById('vA').addEventListener('click',()=>{st.v='A';save();render()});
-document.getElementById('themeBtn').addEventListener('click',()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('rag-theme',r.dataset.theme)}catch(e){}});
+$$('section:not(#kroki) .stack').forEach(label);
+$$('section:not(#kroki),footer,.intro').forEach(arrows);
+$('#vB').addEventListener('click',()=>{if(st.v!=='B'){st.v='B';save();render()}});
+$('#vA').addEventListener('click',()=>{if(st.v!=='A'){st.v='A';save();render()}});
+$('#themeBtn').addEventListener('click',()=>{const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('rag-theme',root.dataset.theme)}catch(e){}});
+function copy(c){
+ const t=document.getElementById('c-'+c.dataset.c).textContent,l=c.querySelector('span');
+ const ok=()=>{c.classList.add('done');l.textContent='Skopiowano';clearTimeout(c._t);c._t=setTimeout(()=>{c.classList.remove('done');l.textContent='Kopiuj'},2000)};
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,()=>{l.textContent='Zaznacz i skopiuj ręcznie'});else l.textContent='Zaznacz i skopiuj ręcznie';
+}
+/* nawigacja sekcji: zakładki, a gdy się nie mieszczą, rozwijane menu */
+const nav=$('#nav'),tabs=$('#tabs'),secBtn=$('#secBtn');
+const closeMenu=f=>{nav.classList.remove('open');secBtn.setAttribute('aria-expanded','false');if(f)secBtn.focus()};
+const openMenu=kb=>{nav.classList.add('open');secBtn.setAttribute('aria-expanded','true');if(kb)(tabs.querySelector('a.on')||tabs.querySelector('a')).focus()};
+function fit(){nav.classList.remove('compact');const over=tabs.scrollWidth>tabs.clientWidth+2;nav.classList.toggle('compact',over);if(!over)closeMenu()}
+secBtn.addEventListener('click',e=>{nav.classList.contains('open')?closeMenu():openMenu(e.detail===0)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open'))closeMenu(true)});
 document.addEventListener('click',e=>{
- const b=e.target.closest('.done-btn');
- if(b){const id=b.dataset.s;st.d[id]=!st.d[id];save();render();const el=document.getElementById(id);if(el){el.open=!st.d[id];if(st.d[id]){const vs=vis(),i=vs.findIndex(s=>s.id===id),nx=vs[i+1];if(nx){const ne=document.getElementById(nx.id);ne.open=true;ne.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}}return}
- const c=e.target.closest('.copy');
- if(c){const t=document.getElementById('c-'+c.dataset.c).textContent,l=c.querySelector('span');navigator.clipboard?.writeText(t).then(()=>{l.textContent='Skopiowano'},()=>{l.textContent='Zaznacz i skopiuj ręcznie'})}
- const a=e.target.closest('.route a');
- if(a){const el=document.querySelector(a.getAttribute('href'));if(el)el.open=true}
+ const b=e.target.closest('.done-btn');if(b){toggleDone(b.dataset.s,e.detail===0);return}
+ const c=e.target.closest('.copy');if(c){copy(c);return}
+ const a=e.target.closest('a[href^="#"]');
+ if(a){const t=document.getElementById(a.getAttribute('href').slice(1));if(t&&t.classList.contains('step'))t.open=true;if(a.closest('.tabs'))closeMenu()}
+ if(nav.classList.contains('open')&&!e.target.closest('.secs'))closeMenu();
 });
 render();
-const links=[...document.querySelectorAll('.tabs a')],secs=[...document.querySelectorAll('section[id]')];let tick=0;
-const spy=()=>{tick=0;const y=innerHeight*.35;let cur='';for(const s of secs){const r=s.getBoundingClientRect();if(r.top<=y&&r.bottom>y)cur=s.id}links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+cur))};
+let rz=0;addEventListener('resize',()=>{if(!rz){rz=1;requestAnimationFrame(()=>{rz=0;fit()})}});
+fit();if(document.fonts)document.fonts.ready.then(fit);
+/* podświetlenie bieżącej sekcji i bieżącego kroku */
+const links=$$('.tabs a'),secs=$$('section[id]'),rail=$('#rail');let tick=0;
+const spy=()=>{
+ tick=0;const y=innerHeight*.35;let cur='';
+ for(const s of secs){const r=s.getBoundingClientRect();if(r.top<=y&&r.bottom>y)cur=s.id}
+ links.forEach(l=>{const on=l.getAttribute('href')==='#'+cur;l.classList.toggle('on',on);if(on)l.setAttribute('aria-current','true');else l.removeAttribute('aria-current')});
+ const al=links.find(l=>l.classList.contains('on'));$('#secCur').textContent=al?al.textContent:'Sekcje';
+ if(rail.offsetParent){let cs='';for(const s of $$('.step')){if(s.getBoundingClientRect().top<=navOff()+innerHeight*.25)cs=s.id;else break}
+  $$('#rail li').forEach(li=>li.classList.toggle('cur',li.dataset.step===cs))}
+};
 addEventListener('scroll',()=>{if(!tick){tick=1;requestAnimationFrame(spy)}},{passive:true});spy();
+document.addEventListener('toggle',()=>setTimeout(spy,480),true);
 }
 </script>
 </body>
