@@ -96,7 +96,7 @@ header h1{max-width:13ch}
 .meta{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.4rem 0 0;padding:0;list-style:none}
 .meta li{display:inline-flex;align-items:center;gap:.45rem;font:600 var(--fs-sm)/1 var(--font-text);padding:.55rem .8rem;border-radius:var(--r-pill);background:rgba(255,255,255,.2);border:1px solid rgba(3,20,12,.14)}
 .meta .ic{font-size:1rem}
-.pick{margin:1.8rem 0 .7rem;font:600 var(--fs-xs)/1.3 var(--font-text);letter-spacing:.09em;text-transform:uppercase;opacity:.85}
+.pick{margin:1.8rem 0 1.1rem;font:600 var(--fs-xs)/1.3 var(--font-text);letter-spacing:.09em;text-transform:uppercase;opacity:.85}
 .vt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
 @media(max-width:34rem){.vt{grid-template-columns:minmax(0,1fr)}}
 .vt button{display:grid;grid-template-columns:1.375rem 1fr;gap:.3rem .75rem;align-items:center;font:inherit;text-align:left;padding:1rem 1.1rem;border-radius:var(--r-lg);border:1px solid rgba(3,20,12,.22);background:rgba(255,255,255,.16);color:var(--hero-ink);cursor:pointer;min-height:44px;transition:transform var(--dur-2) var(--ease-out),background var(--dur-1),box-shadow var(--dur-2)}
@@ -346,7 +346,7 @@ footer{padding:2.5rem 0 4.5rem;border-top:1px solid var(--border);color:var(--te
     <ul class="meta">
      <li><svg class="ic"><use href="#i-steps"/></svg><span id="mSteps">12 kroków</span></li>
      <li><svg class="ic"><use href="#i-clock"/></svg>ok. 60-90 minut</li>
-     <li><svg class="ic"><use href="#i-coin"/></svg>Basic ok. 2,2 EUR/dzień</li>
+     <li><svg class="ic"><use href="#i-coin"/></svg><span id="mCost">Basic ok. 2,2 EUR/dzień</span></li>
     </ul>
     <div class="pick" id="pickLbl">Wybierz wariant. Lista kroków dopasuje się do wyboru</div>
     <div class="vt" role="group" aria-labelledby="pickLbl">
@@ -494,6 +494,7 @@ function refresh(){
  $('#nav').style.setProperty('--p',String(p));
  $('#npc').textContent=n;$('#npt').textContent=tot;
  $('#mSteps').textContent=`${tot} kroków`;
+ $('#mCost').textContent=st.v==='A'?'Free: wyszukiwarka bez opłat':'Basic ok. 2,2 EUR/dzień';
 }
 const navOff=()=>$('#nav').offsetHeight+12;
 function toggleDone(id,kbd){
